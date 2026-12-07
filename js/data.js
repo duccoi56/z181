@@ -1,5 +1,6 @@
-// La Bàn Sĩ Quan Trẻ — Z181 (v12.3) · Core State, Config & Primary Datasets
+// La Bàn Sĩ Quan Trẻ — Z181 (v13.5) · Core State, Config & Primary Datasets
 // ==================== STATE & CONSTANTS ====================
+    const APP_VERSION = 'v14.1';
     const STORAGE_KEY = 'z181_officer_compass_v12';
     const BASE_SALARY_UNIT_DEFAULT = 2530000; // Nghị định 161/2026/NĐ-CP từ 01/07/2026
     const PIT_SELF_DEFAULT = 15500000;        // Nghị quyết 110/2025/UBTVQH15 từ 01/01/2026
@@ -20,6 +21,11 @@
       activeTab: 'overview',
       workSubTab: 'skills',
       savingSubTab: 'salary',
+      lastFinanceTab: 'saving',
+      calcHistory: [],
+      pinnedTools: ['tool-ipc', 'tool-msl', 'tool-smd', 'tool-reflow', 'tool-esd'],
+      fieldFocusTool: '',
+      lastBackupDate: '',
       darkMode: false,
       privacyMode: false,
       lastHabitDate: '',
@@ -110,7 +116,7 @@
         riskProfile: 'balanced'
       },
       scamChecks: {},
-      dataRev: 3,          // v12.3: phiên bản cấu trúc dữ liệu (dùng cho di chuyển dữ liệu một lần)
+      dataRev: 3,          // v13.5: phiên bản cấu trúc dữ liệu (dùng cho di chuyển dữ liệu một lần)
       demoDismissed: false // đã xử lý thông báo dữ liệu mẫu của bản cũ
     };
 

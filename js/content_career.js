@@ -361,6 +361,168 @@ const GRAY_ZONE_SCENARIOS = [
       }
     ]
   }
+  ,{
+    id: 'gz7',
+    isGrayZone: true,
+    title: 'Vùng xám 7: Chậm linh kiện ngoại nhập sát hạn nghiệm thu — Đề xuất thay thế tương đương',
+    context: 'Còn 5 ngày đến hạn giao lô bo mạch nhưng IC ổn áp LDO chuẩn bị kẹt hải quan. Phòng Vật tư tìm được mã LDO khác hãng có cùng chân (pin-to-pin) nhưng dải nhiệt độ thương mại (0–70°C thay vì -40 đến +85°C).',
+    step2: 'Sau 24h: Lập bảng BOM linh kiện thay thế (AVL) được duyệt sẵn từ đầu năm cho các mã dài hạn (long lead-time) để không rơi vào thế bị động.',
+    options: [
+      {
+        text: 'Cho hàn thử ngay linh kiện thương mại để kịp tiến độ, sau đó báo cáo miệng khi giao hàng.',
+        best: false,
+        tradeoff: 'Tiến độ: Nhanh | Độ tin cậy: Nguy cơ hỏng khi thử nhiệt -40°C/+70°C | Kỷ luật: Vi phạm quy trình ECO',
+        feedback: 'Tuyệt đối tránh thay đổi linh kiện không qua phiếu ECO và đánh giá môi trường — chỉ cần trượt bài test buồng nhiệt là phải tháo sửa toàn lô.'
+      },
+      {
+        text: 'Lập phiếu đánh giá kỹ thuật (ECO) ngắn gọn: đo kiểm chứng 5 mẫu qua chu trình nhiệt, trình Chỉ huy & KCS duyệt điều kiện tạm thời hoặc xin lùi hạn bàn giao minh bạch.',
+        best: true,
+        tradeoff: 'Tiến độ: Kiểm soát có điều kiện | Chất lượng: Đảm bảo | Trách nhiệm: Minh bạch, đúng quy trình',
+        feedback: 'Chuẩn mực sĩ quan kỹ thuật: mọi thay thế BOM đều phải có dữ liệu đo kiểm chứng và phê duyệt bằng văn bản (ECO/Deviation).'
+      },
+      {
+        text: 'Dừng toàn bộ dây chuyền chờ hàng về, không báo cáo sớm để tránh gây lo lắng.',
+        best: false,
+        tradeoff: 'Tiến độ: Trễ bị động | Uy tín: Cấp trên bất ngờ vào phút chót',
+        feedback: 'Giữ im lặng khi có rủi ro tiến độ là lỗi quản lý nặng. Báo cáo sớm chuẩn BLUF giúp cấp trên điều phối phương án dự phòng.'
+      }
+    ]
+  },
+  {
+    id: 'gz8',
+    isGrayZone: true,
+    title: 'Vùng xám 8: Lệnh thay đổi kỹ thuật khẩn (ECO) ngay giữa ca chạy loạt SMT',
+    context: 'Dây chuyền SMT đã chạy được 120/300 bo thì Phòng Thiết kế gửi email báo cần đổi giá trị 2 điện trở hồi tiếp để tối ưu độ lợi. Nếu dừng máy ngay sẽ lỡ định mức ca, còn chạy tiếp sẽ phải hàn sửa tay 180 bo.',
+    step2: 'Sau 24h: Thiết lập quy tắc "Cutoff Serial Number" — mọi ECO phải ghi rõ áp dụng từ số serial nào và cách đánh dấu vật lý trên bo.',
+    options: [
+      {
+        text: 'Dừng dây chuyền ngay tại điểm cắt (Cutoff), cách ly 120 bo cũ dán nhãn "Chờ Rework ECO", nạp lại feeder đúng trị số mới rồi chạy tiếp 180 bo còn lại.',
+        best: true,
+        tradeoff: 'Hiệu suất: Giảm 60% công sửa tay | Truy xuất nguồn gốc: Rõ ràng 100% | Kỷ luật: Chuẩn cấu hình',
+        feedback: 'Quyết định tối ưu: cắt lô rõ ràng ngay lập tức giúp tránh làm tăng số bo lỗi và bảo toàn truy xuất cấu hình (Configuration Management).'
+      },
+      {
+        text: 'Chạy nốt 180 bo cho đủ định mức ca rồi giao tổ hàn tay sửa đồng loạt 300 bo vào ngày mai.',
+        best: false,
+        tradeoff: 'Định mức ca: Đạt ảo | Chất lượng: Tăng rủi ro bong pad do hàn tay 300 bo | Chi phí: Đội giờ công gấp đôi',
+        feedback: 'Tối ưu cục bộ (định mức ca) nhưng phá hủy tối ưu toàn cục (chất lượng mối hàn Class 3 và tổng công lao động).'
+      },
+      {
+        text: 'Sửa tay lặng lẽ trên dây chuyền mà không cần ghi nhận vào phiếu theo dõi lô.',
+        best: false,
+        tradeoff: 'Tốc độ: Nhanh | Truy xuất: Mất dấu khi xảy ra lỗi hiện trường',
+        feedback: 'Không ghi nhận lịch sử sửa đổi (Rework log) vi phạm nguyên tắc kiểm soát cấu hình công nghiệp quốc phòng.'
+      }
+    ]
+  },
+  {
+    id: 'gz9',
+    isGrayZone: true,
+    title: 'Vùng xám 9: Tranh cãi giữa Kỹ thuật – KCS – Phân xưởng về tiêu chí ngoại quan IPC Class 3',
+    context: 'KCS giữ lại 15 bo mạch vì mối hàn chân linh kiện dán hơi ít thiếc hơn mức đẹp mắt, trong khi tổ trưởng phân xưởng khẳng định vẫn đạt dẫn điện tốt và muốn xuất xưởng gấp.',
+    step2: 'Sau 24h: Treo bộ ảnh chuẩn trực quan (Visual Aid — Đạt / Biên / Hỏng theo IPC-A-610 Class 3) ngay tại bàn kiểm tra cuối chuyền để thống nhất một thước đo.',
+    options: [
+      {
+        text: 'Đứng về phía phân xưởng vì mình phụ trách sản xuất, đề nghị KCS châm chước cho qua.',
+        best: false,
+        tradeoff: 'Quan hệ tổ sản xuất: Tốt ngắn hạn | Rủi ro: Tạo tiền lệ xem nhẹ tiêu chuẩn KCS',
+        feedback: 'Thỏa hiệp tiêu chuẩn bằng cảm tính sẽ làm suy yếu tuyến phòng thủ chất lượng và đẩy rủi ro về phía bạn khi khí tài ra hiện trường.'
+      },
+      {
+        text: 'Đưa cả 3 bên soi kính hiển vi đối chiếu trực tiếp điều khoản IPC-A-610 Class 3 (chiều cao góc thấm thiếc ≥ 25% hoặc theo tiêu chuẩn cơ sở), phân loại rõ bo nào Đạt / bo nào cần chạm lại.',
+        best: true,
+        tradeoff: 'Khách quan: 100% theo chuẩn | Văn hóa: Xây dựng sự tôn trọng dữ liệu giữa Kỹ thuật – KCS – Xưởng',
+        feedback: 'Cách giải quyết chuyên nghiệp nhất: không tranh luận cảm tính, dùng tiêu chuẩn kỹ thuật và hình ảnh phóng đại làm trọng tài chung.'
+      },
+      {
+        text: 'Yêu cầu phân xưởng hàn lại toàn bộ 15 bo dù chưa kiểm tra kỹ bo nào thực sự lỗi.',
+        best: false,
+        tradeoff: 'An toàn: Cao | Tác dụng phụ: Sốc nhiệt bo đạt chuẩn & gây bức xúc tâm lý công nhân',
+        feedback: 'Hàn lại (rework) không cần thiết làm lão hóa lớp đồng IMC và dễ gây bong pad. Chỉ sửa đúng vị trí không đạt tiêu chuẩn.'
+      }
+    ]
+  },
+  {
+    id: 'gz10',
+    isGrayZone: true,
+    title: 'Vùng xám 10: Tăng ca liên tiếp cuối quý — Cân bằng tiến độ và an toàn, tránh burnout tổ sản xuất',
+    context: 'Tổ lắp ráp đã tăng ca 4 buổi tối liên tiếp để kịp mốc giao hàng cuối quý. Đến tối thứ 5, tỷ lệ lỗi lắp ngược cực và quên siết vít bắt đầu tăng gấp 3 lần bình thường.',
+    step2: 'Sau 24h: Thiết lập giới hạn giờ làm an toàn và bố trí luân phiên công đoạn đòi hỏi tập trung cao (soi kính, hàn tay, thử cao áp) mỗi 2 giờ.',
+    options: [
+      {
+        text: 'Động viên anh em cố thêm 3 tiếng nữa cho xong dứt điểm rồi cuối tuần nghỉ bù.',
+        best: false,
+        tradeoff: 'Sản lượng ảo: Có | Tỷ lệ lỗi & Tai nạn: Rất cao (mất thêm thời gian sửa lỗi gấp đôi)',
+        feedback: 'Khi tỷ lệ lỗi tăng vọt do mệt mỏi, làm tiếp chỉ tạo ra "nợ sửa lỗi" và nguy cơ mất an toàn điện/cơ khí.'
+      },
+      {
+        text: 'Cho tổ nghỉ đúng giờ lúc 19h30 để phục hồi, đồng thời báo cáo Chỉ huy phương án đảo ca/bổ sung 2 thợ hỗ trợ công đoạn cổ chai vào sáng hôm sau kèm kiểm soát lỗi 100% lô tối qua.',
+        best: true,
+        tradeoff: 'An toàn & Chất lượng: Bảo toàn | Hiệu suất ngày hôm sau: Tăng mạnh | Uy tín chỉ huy: Được anh em tin phục',
+        feedback: 'Tư duy quản lý trưởng thành: bảo vệ năng lực con người và chặn ngay đà phát sinh lỗi hệ thống.'
+      },
+      {
+        text: 'Phê bình gay gắt công nhân làm sai trước toàn tổ để siết lại kỷ luật ngay trong đêm.',
+        best: false,
+        tradeoff: 'Tâm lý: Căng thẳng, dễ che giấu lỗi | Nguyên nhân gốc (mệt mỏi): Không được giải quyết',
+        feedback: 'Trách mắng khi nguyên nhân gốc là kiệt sức chỉ làm tăng áp lực và khiến người lao động sợ báo lỗi.'
+      }
+    ]
+  },
+  {
+    id: 'gz11',
+    isGrayZone: true,
+    title: 'Vùng xám 11: Phát hiện máy đo VNA / Oscilloscope quá hạn tem hiệu chuẩn 3 ngày ngay lúc đang đo nghiệm thu',
+    context: 'Đang đo thông số RF cho lô sản phẩm thì bạn phát hiện tem hiệu chuẩn của máy VNA vừa hết hạn cách đây 3 ngày. Máy vẫn hoạt động bình thường và đã tự chạy chuẩn hóa (Calibration Kit) đầu ca.',
+    step2: 'Sau 24h: Đưa lịch nhắc hạn kiểm định toàn bộ thiết bị đo của tổ vào sổ theo dõi trước 30 ngày để chủ động gửi Trung tâm Đo lường.',
+    options: [
+      {
+        text: 'Tạm dừng lập biên bản nghiệm thu trên máy đó, chuyển sang máy dự phòng còn hạn kiểm định (hoặc đo đối chứng chéo), đồng thời lập phiếu gửi hiệu chuẩn lại ngay.',
+        best: true,
+        tradeoff: 'Tính pháp lý hồ sơ KCS: Tuyệt đối | Tiến độ: Chậm nhẹ 1–2 giờ | Kỷ luật đo lường: Chuẩn ISO/QS',
+        feedback: 'Số liệu từ thiết bị quá hạn kiểm định không có giá trị pháp lý trong hồ sơ KCS. Chuyển máy còn hạn và gửi kiểm định là bước bắt buộc.'
+      },
+      {
+        text: 'Tiếp tục đo nốt vì mới quá hạn 3 ngày và máy vẫn cho kết quả ổn định, sang tuần mới gửi kiểm định.',
+        best: false,
+        tradeoff: 'Tiến độ: Nhanh | Rủi ro pháp lý: Toàn bộ biên bản nghiệm thu có thể bị bác bỏ khi thanh tra chất lượng',
+        feedback: 'Rất nguy hiểm về mặt hồ sơ chất lượng: chỉ cần kiểm tra chéo ngày ký biên bản và ngày hết hạn tem là lộ ngay vi phạm.'
+      },
+      {
+        text: 'Bóc tạm tem cũ đi để khỏi gây chú ý rồi đo xong mới báo.',
+        best: false,
+        tradeoff: 'Kỷ luật: Vi phạm nghiêm trọng quy chế quản lý đo lường',
+        feedback: 'Tuyệt đối không được che giấu tình trạng đo lường — trung thực kỹ thuật là ranh giới đỏ của sĩ quan CNQP.'
+      }
+    ]
+  },
+  {
+    id: 'gz12',
+    isGrayZone: true,
+    title: 'Vùng xám 12: Xung đột ưu tiên giữa nhiệm vụ quốc phòng đột xuất và đơn hàng kinh tế lưỡng dụng đã ký phạt trễ',
+    context: 'Phân xưởng đang chạy gấp đơn hàng dân sự (hợp đồng có điều khoản phạt 2%/tuần nếu giao chậm) thì nhận lệnh ưu tiên sửa chữa gấp 1 tổ hợp khí tài quốc phòng trong 48 giờ.',
+    step2: 'Sau 24h: Luôn giữ tỷ lệ công suất dự phòng (10–15% hoặc máy test thứ cấp) cho các lệnh quốc phòng đột xuất trong kế hoạch sản xuất tháng.',
+    options: [
+      {
+        text: 'Ưu tiên tuyệt đối nhiệm vụ quốc phòng bằng nhóm tinh nhuệ nhất, đồng thời lập phương án chạy gối ca/điều phối bàn đo phụ cho đơn hàng kinh tế và thông báo sớm cho đầu mối khách hàng nếu cần gia hạn 1–2 ngày.',
+        best: true,
+        tradeoff: 'Nhiệm vụ chính trị: Hoàn thành 100% | Kinh tế: Giảm thiểu tối đa rủi ro phạt hợp đồng | Năng lực điều hành: Toàn diện',
+        feedback: 'Đúng nguyên tắc CNQP lưỡng dụng: nhiệm vụ quốc phòng luôn là ưu tiên số 1, nhưng xử lý bài bản bằng điều phối nguồn lực và truyền thông minh bạch sẽ bảo vệ cả uy tín kinh tế.'
+      },
+      {
+        text: 'Cố chạy xong đơn hàng kinh tế trong ngày rồi mới chuyển sang làm nhiệm vụ quốc phòng để khỏi bị phạt tiền.',
+        best: false,
+        tradeoff: 'Kinh tế: Kịp | Kỷ luật quân đội: Chậm trễ mệnh lệnh quốc phòng',
+        feedback: 'Sai thứ tự ưu tiên cốt lõi của đơn vị Công nghiệp Quốc phòng.'
+      },
+      {
+        text: 'Dừng toàn bộ đơn hàng kinh tế, không báo cho bộ phận kinh doanh để tập trung 100% làm khí tài.',
+        best: false,
+        tradeoff: 'Quốc phòng: Đạt | Kinh tế: Mất uy tín và chịu phạt hợp đồng không cần thiết',
+        feedback: 'Phối hợp thông tin sớm với phòng Kế hoạch – Kinh doanh luôn giúp đàm phán giãn tiến độ êm đẹp thay vì để khách hàng bị động.'
+      }
+    ]
+  }
 ];
 
 // ==================== DETAILED IMRaD WRITING GUIDE (v12 UPGRADED) ====================

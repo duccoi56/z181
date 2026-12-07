@@ -1,7 +1,6 @@
-// La Bàn Sĩ Quan Trẻ — Z181 · Service Worker v12.3
+// La Bàn Sĩ Quan Trẻ — Z181 · Service Worker v14.1
 // Chiến lược: mỗi phiên bản cài TRỌN BỘ tệp vào một cache riêng (không trộn tệp giữa các phiên bản).
-// Đổi CACHE_NAME khi phát hành bản mới → trình duyệt tải lại toàn bộ, xong mới kích hoạt.
-const CACHE_NAME = 'la-ban-z181-v12.4';
+const CACHE_NAME = 'la-ban-z181-v14.1.1';
 const ASSETS = [
   './',
   './index.html',
@@ -12,23 +11,23 @@ const ASSETS = [
   './icon-512.png',
   './assets/hero.webp',
   './vendor/chart.umd.min.js',
-  './vendor/lucide.min.js',
+  './js/icons.js',
+  './js/crypto_backup.js',
   './js/data.js',
   './js/content_tech.js',
   './js/content_career.js',
   './js/content_life_finance.js',
   './js/app.js',
-  './js/v11_modules.js',
-  './js/v12_modules.js',
-  './js/v123_fixes.js'
+  './js/modules_v13.js',
+  './js/v14_upgrades.js',
+  './js/v14_phase3.js'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      // cache: 'reload' → bỏ qua HTTP cache để chắc chắn lấy đúng tệp của phiên bản mới
       cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))
-    ).then(() => self.skipWaiting())
+    )
   );
 });
 
@@ -54,7 +53,6 @@ self.addEventListener('fetch', event => {
   }
   if (reqUrl.origin !== self.location.origin) return;
 
-  // Cache-first trong phạm vi phiên bản hiện tại: mọi tệp đến từ cùng một bộ → không lệch phiên bản.
   event.respondWith(
     caches.open(CACHE_NAME).then(cache =>
       cache.match(event.request, { ignoreSearch: true }).then(cached => {

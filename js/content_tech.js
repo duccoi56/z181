@@ -576,3 +576,25 @@ const KCS_STEPS = [
   { id: 'kcs5', text: 'Chạy thử trước kịch bản đo kiểm (Dry-run) toàn bộ các bài test nghiệm thu trên bàn đo để loại bỏ lỗi cáp/giắc nối.' },
   { id: 'kcs6', text: 'Đảm bảo tài liệu kỹ thuật trình KCS đã đóng dấu kiểm soát phiên bản, tuân thủ chặt quy định bảo mật.' }
 ];
+
+
+// ==================== v13.0: QUY ĐỔI VỎ SMD & PHÒNG SẠCH ESD ====================
+const SMD_PACKAGES = [
+  { imp: '0201', metric: '0603', sizeMm: '0.6 × 0.3', power: '1/20 W (0.05 W)', vmax: '25 V', note: 'Mật độ cực cao (RF/module); cần kính hiển vi & mũi hàn siêu nhỏ.' },
+  { imp: '0402', metric: '1005', sizeMm: '1.0 × 0.5', power: '1/16 W (0.063 W)', vmax: '50 V', note: 'Phổ biến trên mạch số/RF; tránh gió khò quá mạnh gây bay linh kiện (tombstone).' },
+  { imp: '0603', metric: '1608', sizeMm: '1.6 × 0.8', power: '1/10 W (0.1 W)', vmax: '50–75 V', note: 'Chuẩn cân bằng nhất cho sản xuất SMT lẫn hàn tay sửa chữa tại xưởng.' },
+  { imp: '0805', metric: '2012', sizeMm: '2.0 × 1.25', power: '1/8 W (0.125 W)', vmax: '150 V', note: 'Dễ kiểm tra mắt thường, chịu xung tốt; hay dùng mạch nguồn phụ & kéo trở.' },
+  { imp: '1206', metric: '3216', sizeMm: '3.2 × 1.6', power: '1/4 W (0.25 W)', vmax: '200 V', note: 'Dùng cho trở chia áp cao áp, trở dòng LED, mạch lọc nguồn.' },
+  { imp: '1210', metric: '3225', sizeMm: '3.2 × 2.5', power: '1/2 W (0.5 W)', vmax: '200 V', note: 'Tụ gốm dung lượng lớn (MLCC) hoặc trở công suất trung bình.' },
+  { imp: '2010', metric: '5025', sizeMm: '5.0 × 2.5', power: '3/4 W (0.75 W)', vmax: '200 V', note: 'Trở shunt đo dòng, mạch công suất; chú ý gia nhiệt đủ để tránh mối hàn lạnh.' },
+  { imp: '2512', metric: '6332', sizeMm: '6.3 × 3.2', power: '1 W – 2 W', vmax: '200–250 V', note: 'Trở công suất lớn/shunt; cần pad tản nhiệt rộng theo khuyến nghị datasheet.' }
+];
+
+const ESD_CLEANROOM_SPECS = [
+  { param: 'Nhiệt độ khu vực SMT / lắp ráp', spec: '20 °C – 26 °C', std: 'IPC-A-610 / J-STD-001', action: 'Ổn định độ nhớt kem hàn, tránh khô kem trên stencil.' },
+  { param: 'Độ ẩm tương đối (RH%)', spec: '40% – 60% RH', std: 'ANSI/ESD S20.20', action: '<30% tăng nguy cơ phóng tĩnh điện ESD; >65% làm tăng hút ẩm linh kiện MSL.' },
+  { param: 'Điện trở vòng đeo tay ESD', spec: '0.75 MΩ – 35 MΩ', std: 'ANSI/ESD S1.1', action: 'Đo kiểm đầu ca mỗi ngày trước khi chạm vào bo mạch hoặc IC nhạy tĩnh điện.' },
+  { param: 'Điện trở bề mặt thảm / bàn ESD', spec: '10⁶ Ω – 10⁹ Ω', std: 'ANSI/ESD S4.1', action: 'Tiêu tán điện tích có kiểm soát; không dùng cồn/chất tẩy phá lớp dẫn điện.' },
+  { param: 'Điện áp tĩnh điện tối đa (HBM)', spec: '< 100 V tại vùng EPA', std: 'ANSI/ESD S20.20', action: 'Dùng khử tĩnh điện ionizer nếu có vật liệu cách điện cách bo mạch < 30 cm.' },
+  { param: 'Bảo quản linh kiện nhạy ẩm (MSL)', spec: 'Tủ khô < 5% RH hoặc túi hút chân không + HIC', std: 'IPC/JEDEC J-STD-033', action: 'Kiểm tra thẻ chỉ thị ẩm (HIC) trước khi nạp feeder; quá Floor Life phải sấy (bake).' }
+];

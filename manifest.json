@@ -1,5 +1,5 @@
 {
-  "name": "La Bàn Sĩ Quan Trẻ — Z181 (v12.4)",
+  "name": "La Bàn Sĩ Quan Trẻ — Z181 (v14.1)",
   "short_name": "La Bàn Z181",
   "description": "Sổ tay cá nhân cho sĩ quan trẻ: kỹ năng sống, công cụ kỹ thuật điện tử (SMT, IPC, RF, SPC), lộ trình thăng tiến và tài chính — chạy ngoại tuyến, dữ liệu lưu trên máy.",
   "id": "./index.html",
@@ -11,9 +11,28 @@
   "background_color": "#142921",
   "theme_color": "#142921",
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

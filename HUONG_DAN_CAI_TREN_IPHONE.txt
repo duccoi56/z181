@@ -1,50 +1,48 @@
-HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG "LA BÀN SĨ QUAN TRẺ — Z181 (v12.3)" TRÊN IPHONE
+HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG "LA BÀN SĨ QUAN TRẺ — Z181 (v14.1)" TRÊN IPHONE
 ==========================================================================
 
-NỘI DUNG HIỆN CÓ (v12.3):
-- 120 thẻ Flashcard tiếng Anh kỹ thuật (lặp lại ngắt quãng SRS, tối đa 20 thẻ mới/ngày).
-- 18 chuyên đề kỹ thuật bỏ túi (mỗi chuyên đề có 2 câu kiểm tra nhanh).
-- 20 tình huống xử lý công việc (14 tình huống nền tảng + 6 tình huống "vùng xám").
-- 15 câu hỏi phản biện Hội đồng sáng kiến, đồng hồ luyện thuyết trình 10 phút.
-- Công cụ kỹ thuật: bề rộng mạch & khoảng cách cách điện IPC-2221B (đủ cột B1–B4, A5–A7),
-  tra cứu MSL (J-STD-033), Cpk/FPY/DPMO, quy đổi dBm, giải mã điện trở SMD, profile reflow.
-- Tài chính: chia lương, ngân sách, mục tiêu lớn, thuê/mua nhà, mô phỏng đầu tư, tài sản ròng.
+NHỮNG NÂNG CẤP CHÍNH CỦA v14.1 (Giai đoạn 3 — Chiều sâu nội dung & Liên kết thông minh):
+- [Liên kết chéo 2 chiều] Gắn nút mở thẳng công cụ KCS/IPC, khung script Python PyVISA/SCPI dùng ngay (1 chạm Copy) và 3 Flashcard liên quan ngay dưới từng bài Giáo trình Z181.
+- [Flashcard thông minh & Sprint 60s] Tự động tách phát âm chuẩn các từ viết tắt kỹ thuật (VSWR, MTBF, SCPI, EOP, FMEA, AOI, IPC...) kèm mẹo đọc; thêm chế độ "Ôn nhanh 5 thẻ trong 60 giây" ngay trên màn hình Hôm nay đồng bộ SRS.
+- [Mở rộng quản lý tuyến đầu] Bổ sung 6 tình huống vùng xám quản lý xưởng (tổng 26 tình huống: trễ vật tư, ECO giữa ca SMT, tranh cãi IPC Class 3, tăng ca tránh burnout, thiết bị đo quá hạn hiệu chuẩn, cân bằng quốc phòng – kinh tế).
+- [OPSEC Guard & Đồng bộ chính sách] Tự động cảnh báo cục bộ (100% offline) nếu ô nhập liệu có từ khóa nhạy cảm/số lô/tọa độ; gắn thẻ phiên bản chính sách tự đồng bộ (Lương cơ sở, GTGC, Thuế TNCN, TT 56 & 98/2025) kèm nút 1 chạm chỉnh hệ số.
 
-NHỮNG THAY ĐỔI CHÍNH CỦA v12.3 (so với v12.2):
-1. Thuế TNCN dùng biểu 5 bậc theo Luật Thuế TNCN số 109/2025/QH15 (5/10/20/30/35%,
-   mốc 10/30/60/100 triệu) làm mặc định; biểu 7 bậc cũ chỉ còn để đối chiếu.
-2. Mẫu biểu KHÔNG còn tự chèn số liệu ví dụ khi bỏ trống — ô trống hiện [CẦN ĐIỀN: …].
-3. Khoảng cách cách điện ở độ cao > 3.050 m dùng đúng cột B3 của IPC-2221B (bản cũ nhân ×1,48,
-   cho kết quả nhỏ hơn chuẩn nhiều lần). Bỏ hệ số creepage tự đặt.
-4. Bản mới không còn chèn dữ liệu mẫu (tài sản ròng, minh chứng, sáng kiến…) vào hồ sơ.
-   Nếu đang dùng bản cũ, ứng dụng sẽ phát hiện dữ liệu mẫu và hỏi bạn có muốn gỡ không.
-   Mốc tài sản ròng nay có nút Xóa.
-5. In / lưu PDF khi đang bật chế độ tối không còn mất chữ.
-6. Sửa nhãn SRS, cấp hiệu cấp tá (2 vạch), quy đổi dBm xuống nW/pW, đồng hồ bảo vệ chạy đúng
-   khi khóa màn hình, máy tính phép tách phép việc riêng, mục tiêu tài chính xét cộng dồn,
-   xáo thứ tự đáp án tình huống/câu hỏi, cập nhật service worker theo từng phiên bản trọn gói.
+KẾ THỪA TỪ v14.0 (Giai đoạn 1 & 2 — Kỹ thuật PWA + UX iPhone):
+0. [PWA & Bảo mật] Sửa luồng cập nhật Service Worker chuẩn (chờ người dùng bấm "Cập nhật ngay", tự lưu dữ liệu trước khi tải lại); nâng chuẩn mã hóa sao lưu AES-256-GCM lên PBKDF2 310.000 vòng lặp, mật khẩu tối thiểu 8 ký tự kèm thanh đo độ mạnh (vẫn giải mã được tệp sao lưu cũ).
+1. [Tìm kiếm toàn cục không dấu + ⌘K] Lập chỉ mục đầy đủ toàn bộ 18 chuyên đề Giáo trình, 120+ Flashcard, 10 lỗi SMT, 15 câu phản biện, 20 tình huống, 10 công cụ xưởng và bộ tính Tài chính — hỗ trợ gõ không dấu tiếng Việt và nhảy thẳng tới đúng công cụ.
+2. [Hộp Công Cụ Xưởng — Quick Bench] Lưới thẻ 2 cột ngay đầu mục Công cụ hiện trường, mặc định mở gọn 1 công cụ trên iPhone (giảm ~70% độ dài cuộn) kèm nút ghim ★ trực tiếp lên màn hình Hôm nay.
+3. [Tài chính gọn gàng & Lazy-render] Thu gọn mặc định các kịch bản mô phỏng ít dùng hằng ngày trên iPhone; kích hoạt render lười theo tab giúp khởi động nhanh hơn; tinh gọn thanh đầu trang di động.
+4. [Tương tác & Tiếp cận] Hỗ trợ vuốt trái/phải để chuyển thẻ Flashcard, thanh tiến độ đọc Giáo trình Z181, nút lên đầu trang (#scrollTopBtn), chỉ báo "Đã lưu", chuẩn role="dialog" / aria-current và touch-action mượt cho iOS.
+
+KẾ THỪA TỪ v13.5:
+0. [Giai đoạn 3] Thay toàn bộ thư viện lucide.min.js (356 KB) bằng bộ SVG nội tuyến 68 biểu tượng (~14,5 KB),
+   gộp toàn bộ CSS vào 1 tệp styles.css duy nhất, lazy-render biểu đồ Chart.js theo tab đang mở,
+   tùy chọn mã hóa tệp sao lưu JSON bằng mật khẩu AES-256-GCM (Web Crypto API) & nhắc sao lưu định kỳ 30 ngày.
+1. Thanh điều hướng 5 tab chuẩn iOS (Hôm nay · Xưởng Z181 · Tài chính · Sự nghiệp · Cá nhân),
+   gộp Tiết kiệm + Đầu tư vào chung tab Tài chính kèm thẻ Tổng quan Dòng tiền & Tài sản ròng hợp nhất.
+2. Lối tắt Xưởng 1 chạm ngay màn hình đầu (IPC-2221B, Tra cứu MSL, Giải mã SMD, Profile Reflow).
+3. Trải nghiệm iPhone mượt hơn: hộp thoại dạng Bottom Sheet thao tác 1 tay, chặn kéo nảy nền trắng,
+   thanh cập nhật PWA 1 chạm ("Cập nhật ngay") khi có phiên bản mới.
+4. Động hóa toàn bộ mốc năm, quý, độ tuổi và lộ trình thăng hàm theo Hồ sơ Sĩ quan cá nhân
+   (không còn gắn cứng mốc 2025–2028 hay Q4/2026).
+5. Học tập chủ động: nút Phát âm tiếng Anh ngoại tuyến trên 120 Flashcard (Web Speech API) và
+   nút liên kết chéo từ Chuyên đề kỹ thuật thẳng tới Công cụ xưởng / Mẫu biểu.
+6. Công cụ xưởng mở rộng: lưu lịch sử 5 phép tính gần nhất (IPC-2221B, Cpk/FPY), bổ sung bảng
+   Quy đổi vỏ linh kiện SMD (0201–2512) và Tiêu chuẩn ESD / Phòng sạch (ANSI/ESD S20.20).
+7. Hợp nhất toàn bộ mô-đun vá (v11/v12/v12.3) thành một tệp js/modules_v13.js sạch, xóa mã chết,
+   tối ưu debounce lưu dữ liệu và chuẩn hóa chống XSS.
 
 CÁCH CÀI ĐẶT TRÊN IPHONE (SAFARI, CHẠY NGOẠI TUYẾN):
-1. Giải nén "la_ban_z181_ios_pwa_v12.3.zip".
-2. Đưa thư mục lên một máy chủ HTTPS RIÊNG TƯ (xem mục Bảo mật bên dưới). Service worker chỉ
-   hoạt động trên https:// hoặc localhost.
+1. Giải nén "la_ban_z181_ios_pwa_v14.1.zip".
+2. Đưa thư mục lên máy chủ HTTPS RIÊNG TƯ (Service Worker chỉ hoạt động trên https:// hoặc localhost).
 3. Mở đường dẫn bằng Safari trên iPhone.
-4. Nhấn nút Chia sẻ (Share) → "Thêm vào MH chính" (Add to Home Screen).
-5. Mở biểu tượng "La Bàn Z181" — lần đầu cần mạng để lưu đệm toàn bộ tệp, sau đó chạy không cần mạng.
-6. Khi cập nhật bản mới: mở ứng dụng khi có mạng, đợi thông báo "Đã tải bản cập nhật", rồi đóng
-   hẳn và mở lại.
+4. Nhấn Chia sẻ (Share) → "Thêm vào MH chính" (Add to Home Screen).
+5. Mở biểu tượng "La Bàn Z181" — lần đầu cần mạng để lưu đệm toàn bộ tệp, sau đó chạy ngoại tuyến 100%.
+6. Khi có bản mới: thanh thông báo "Đã sẵn sàng phiên bản mới" sẽ hiện ở đầu trang → bấm "Cập nhật ngay".
 
-BẢO MẬT THÔNG TIN (ĐỌC KỸ):
-- KHÔNG đưa ứng dụng lên trang công khai ai cũng truy cập được (GitHub Pages công khai, Netlify
-  công khai…). Ưu tiên: kho riêng tư có xác thực, hoặc máy chủ nội bộ/cá nhân có mật khẩu.
-- Dữ liệu bạn nhập chỉ lưu trong bộ nhớ Safari trên chính máy (localStorage), không gửi đi đâu.
-  Tệp sao lưu JSON chứa toàn bộ dữ liệu cá nhân — cất giữ cẩn thận, không gửi qua mạng xã hội.
-- Không nhập vào điện thoại cá nhân: tên/số hiệu khí tài, số lô, số liệu sản xuất, kết quả thử
-  nghiệm hay bất kỳ thông tin nào thuộc danh mục bí mật. Mẫu biểu chỉ dùng để soạn khung; điền
-  chi tiết trên máy tính nội bộ theo quy định của đơn vị.
-- Bật "Chế độ riêng tư" (biểu tượng con mắt) để làm mờ số tiền khi dùng nơi đông người.
-- "Đặt lại dữ liệu" xóa toàn bộ dữ liệu của ứng dụng (kể cả dữ liệu các bản cũ còn trong máy).
-
-LƯU Ý VỀ SỐ LIỆU:
-Các con số pháp lý (lương, thuế, ngày phép, BHXH) và kỹ thuật chỉ mang tính tham khảo, cập nhật
-đến 12/2026. Căn cứ cuối cùng là văn bản gốc và hướng dẫn của cơ quan, đơn vị.
+BẢO MẬT THÔNG TIN:
+- KHÔNG đưa ứng dụng lên trang công khai (GitHub Pages công khai, Netlify công khai…).
+- Dữ liệu cá nhân chỉ lưu trong bộ nhớ máy (localStorage), không gửi ra ngoài.
+- Không nhập tên/số hiệu khí tài, số lô, số liệu sản xuất hay thông tin thuộc danh mục bí mật.
+- Bật "Chế độ riêng tư" (biểu tượng con mắt) để làm mờ số tiền nơi đông người.
+- Xuất sao lưu JSON định kỳ mỗi tháng để tránh mất dữ liệu khi đổi máy hoặc dọn bộ nhớ Safari.

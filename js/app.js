@@ -1,4 +1,4 @@
-// La Bàn Sĩ Quan Trẻ — Z181 (lõi từ v10, cập nhật v12.3) · Application Engine & UI Controllers
+// La Bàn Sĩ Quan Trẻ — Z181 (lõi từ v10, cập nhật v13.5) · Application Engine & UI Controllers
 let state = loadState();
     let radarChartInstance = null;
     let budgetChartInstance = null;
@@ -62,7 +62,7 @@ let state = loadState();
       return Number.isFinite(n) ? n : fallback;
     }
 
-    // v12.3: thời gian chạy nhập dạng phút:giây ("14:30") hoặc phút thập phân ("14,5") → trả về phút thập phân
+    // v13.5: thời gian chạy nhập dạng phút:giây ("14:30") hoặc phút thập phân ("14,5") → trả về phút thập phân
     function parseRunMinutes(val, fallback) {
       const t = String(val ?? '').trim().replace(',', '.');
       if (!t) return fallback;
@@ -89,15 +89,20 @@ let state = loadState();
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // v12.3: làm sạch dữ liệu nhập từ tệp JSON/bản cũ (ép kiểu số, ngày đúng định dạng, id an toàn)
+    // v13.5: làm sạch dữ liệu nhập từ tệp JSON/bản cũ (ép kiểu số, ngày đúng định dạng, id an toàn)
     function sanitizeStateArrays(p) {
       const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}(-\d{2})?$/.test(v);
       const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
       const sid = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 64) || ('id_' + Math.random().toString(36).slice(2, 9));
-      const arr = k => (Array.isArray(p[k]) ? p[k].filter(x => x && typeof x === 'object') : p[k]);
-      ['expenses', 'deposits', 'dcaLogs', 'fitnessLogs', 'evidences', 'innovations', 'bigGoals', 'investJournal', 'weeklyReviews', 'habits', 'customFlashcards'].forEach(k => {
-        if (Array.isArray(p[k])) p[k] = arr(k);
+      const arr = k => (Array.isArray(p[k]) ? p[k].filter(x => x && typeof x === 'object') : undefined);
+      ['expenses', 'deposits', 'dcaLogs', 'fitnessLogs', 'evidences', 'innovations', 'bigGoals', 'investJournal', 'weeklyReviews', 'habits', 'customFlashcards', 'calcHistory'].forEach(k => {
+        p[k] = arr(k);
       });
+      if (p.fcNewLog && typeof p.fcNewLog === 'object' && !Array.isArray(p.fcNewLog)) {
+        p.fcNewLog = { date: isDate(p.fcNewLog.date) ? p.fcNewLog.date : '', count: Math.max(0, Math.floor(num(p.fcNewLog.count))) };
+      } else {
+        p.fcNewLog = undefined;
+      }
       (p.expenses || []).forEach(e => { e.id = sid(e.id); e.amount = num(e.amount); if (!isDate(e.date)) e.date = getTodayKey(); });
       (p.deposits || []).forEach(d => { d.id = sid(d.id); d.amount = num(d.amount); d.rate = num(d.rate); if (!isDate(d.maturity)) d.maturity = ''; });
       (p.dcaLogs || []).forEach(l => { l.id = sid(l.id); l.qty = num(l.qty); l.costTr = num(l.costTr); if (!isDate(l.date)) l.date = getTodayKey(); });
@@ -120,7 +125,7 @@ let state = loadState();
       }
       const migBudget = { ...base.budget, ...(parsed.budget || {}) };
       if (needRev3) {
-        // v12.3: biểu 7 bậc từng là mặc định sai → chuyển sang 5 bậc theo Luật 109/2025/QH15
+        // v13.5: biểu 7 bậc từng là mặc định sai → chuyển sang 5 bậc theo Luật 109/2025/QH15
         if (pol.pitMode !== '5tier') pol.pitMode = '5tier';
         // Lương cơ sở cũ (2,34 tr) → 2,53 tr (NĐ 161/2026), chỉ tự tính lại lương nếu đang là giá trị tự tính
         const oldUnit = Number(pol.baseSalaryUnit) || 0;
@@ -143,6 +148,7 @@ let state = loadState();
         tplDrafts: (parsed.tplDrafts && typeof parsed.tplDrafts === 'object') ? parsed.tplDrafts : {},
         microQuizAns: (parsed.microQuizAns && typeof parsed.microQuizAns === 'object') ? parsed.microQuizAns : {},
         investJournal: Array.isArray(parsed.investJournal) ? parsed.investJournal : [],
+        calcHistory: Array.isArray(parsed.calcHistory) ? parsed.calcHistory : [],
         lifeChecks: (parsed.lifeChecks && typeof parsed.lifeChecks === 'object') ? parsed.lifeChecks : {},
         workScenarioAnswers: (parsed.workScenarioAnswers && typeof parsed.workScenarioAnswers === 'object') ? parsed.workScenarioAnswers : {},
         habitHistory: (parsed.habitHistory && typeof parsed.habitHistory === 'object') ? parsed.habitHistory : {},
@@ -180,7 +186,7 @@ let state = loadState();
         lumpSum: { ...base.lumpSum, ...(parsed.lumpSum || {}) },
         profile: { ...base.profile, ...(parsed.profile || {}) },
         weeklyReviews: Array.isArray(parsed.weeklyReviews) ? parsed.weeklyReviews : [],
-        // v12.3: danh sách rỗng là lựa chọn của người dùng → không nạp lại dữ liệu mẫu
+        // v13.5: danh sách rỗng là lựa chọn của người dùng → không nạp lại dữ liệu mẫu
         netWorthHistory: Array.isArray(parsed.netWorthHistory) ? parsed.netWorthHistory : [],
         habits: Array.isArray(parsed.habits) ? parsed.habits : deepClone(DEFAULT_STATE.habits),
         innovations: Array.isArray(parsed.innovations) ? parsed.innovations : [],
@@ -205,9 +211,21 @@ let state = loadState();
     }
 
     let _storageWarned = false;
-    function saveState() {
+    let _saveDebounceTimer = null;
+    let _savePillTimer = null;
+    function flashSaveStatusPill() {
+      const pill = document.getElementById('saveStatusPill');
+      if (!pill) return;
+      pill.textContent = 'Đã lưu';
+      pill.classList.add('is-visible');
+      clearTimeout(_savePillTimer);
+      _savePillTimer = setTimeout(() => pill.classList.remove('is-visible'), 1600);
+    }
+    function saveStateImmediate() {
+      if (_saveDebounceTimer) { clearTimeout(_saveDebounceTimer); _saveDebounceTimer = null; }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashSaveStatusPill();
       } catch (e) {
         if (!_storageWarned) {
           _storageWarned = true;
@@ -215,6 +233,20 @@ let state = loadState();
         }
       }
     }
+    function markOtherTabsDirty() {
+      if (typeof _v14DirtyTabs === 'undefined') return;
+      const cur = (state && state.activeTab) || 'overview';
+      Object.keys(_v14DirtyTabs).forEach(k => { if (k !== cur) _v14DirtyTabs[k] = true; });
+    }
+    function saveState() {
+      markOtherTabsDirty();
+      if (_saveDebounceTimer) clearTimeout(_saveDebounceTimer);
+      _saveDebounceTimer = setTimeout(saveStateImmediate, 220);
+    }
+    window.addEventListener('pagehide', saveStateImmediate);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveStateImmediate();
+    });
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -242,6 +274,8 @@ let state = loadState();
       if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
+      if (id === 'backupModal') _pendingEncryptedEnvelope = null;
+      if (id === 'confirmModal') pendingConfirmAction = null;
     }
 
     function askConfirm(message, onConfirm) {
@@ -274,17 +308,26 @@ let state = loadState();
       }
     }
 
-    async function exportBackupJson() {
+    let _pendingEncryptedEnvelope = null;
+
+    async function downloadBackupPayload(payloadObj, isEncrypted) {
       try {
-        const filename = `la_ban_z181_backup_${getTodayKey()}.json`;
-        const jsonStr = JSON.stringify(state, null, 2);
+        const suffix = isEncrypted ? '_encrypted' : '';
+        const filename = `la_ban_z181_backup_${getTodayKey()}${suffix}.json`;
+        const jsonStr = JSON.stringify(payloadObj, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json' });
+        const markBackedUp = () => {
+          state.lastBackupDate = getTodayKey();
+          saveStateImmediate();
+          renderSmartAlerts();
+        };
         if (navigator.share && typeof File !== 'undefined') {
           const file = new File([blob], filename, { type: 'application/json' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
-              await navigator.share({ files: [file], title: 'Sao lưu La Bàn Z181', text: 'Tệp sao lưu dữ liệu cá nhân La Bàn Sĩ Quan Trẻ Z181' });
-              showToast('Đã chia sẻ / lưu tệp sao lưu JSON');
+              await navigator.share({ files: [file], title: 'Sao lưu La Bàn Z181', text: isEncrypted ? 'Tệp sao lưu đã mã hóa AES-256-GCM' : 'Tệp sao lưu dữ liệu cá nhân La Bàn Z181' });
+              markBackedUp();
+              showToast(isEncrypted ? 'Đã chia sẻ tệp sao lưu mã hóa AES-256' : 'Đã chia sẻ / lưu tệp sao lưu JSON');
               return;
             } catch (shareErr) {
               if (shareErr && shareErr.name === 'AbortError') return;
@@ -299,10 +342,42 @@ let state = loadState();
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Đã tải tệp sao lưu JSON');
+        markBackedUp();
+        showToast(isEncrypted ? 'Đã tải tệp sao lưu mã hóa AES-256' : 'Đã tải tệp sao lưu JSON');
       } catch (e) {
         showToast('Không thể xuất tệp trên trình duyệt này');
       }
+    }
+
+    function exportBackupJson() {
+      const modal = document.getElementById('backupModal');
+      if (!modal) { downloadBackupPayload(state, false); return; }
+      document.getElementById('backupExportPane')?.classList.remove('hidden');
+      document.getElementById('backupDecryptPane')?.classList.add('hidden');
+      const passEl = document.getElementById('backupExportPass');
+      const errEl = document.getElementById('backupExportErr');
+      if (passEl) {
+        passEl.value = '';
+        passEl.dispatchEvent(new Event('input'));
+      }
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      openModal('backupModal');
+    }
+
+    function applyRestoredState(parsed) {
+      if (!parsed || typeof parsed !== 'object' || !parsed.budget) {
+        showToast('Tệp JSON không đúng định dạng sao lưu');
+        return false;
+      }
+      state = normalizeState(parsed, false);
+      window._lastLoadedTpl = null;
+      const pitModeEl = document.getElementById('polPitMode');
+      if (pitModeEl) pitModeEl.value = (state.policy && state.policy.pitMode) || '5tier';
+      if (typeof window.invalidateV14SearchIndex === 'function') window.invalidateV14SearchIndex();
+      saveStateImmediate();
+      renderAll();
+      showToast('Đã khôi phục dữ liệu thành công');
+      return true;
     }
 
     function importBackupJson(file) {
@@ -311,17 +386,18 @@ let state = loadState();
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object' || !parsed.budget) {
-            showToast('Tệp JSON không đúng định dạng sao lưu');
+          if (window.Z181CryptoBackup && window.Z181CryptoBackup.isEncryptedBackup(parsed)) {
+            _pendingEncryptedEnvelope = parsed;
+            document.getElementById('backupExportPane')?.classList.add('hidden');
+            document.getElementById('backupDecryptPane')?.classList.remove('hidden');
+            const passEl = document.getElementById('backupDecryptPass');
+            const errEl = document.getElementById('backupDecryptErr');
+            if (passEl) passEl.value = '';
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            openModal('backupModal');
             return;
           }
-          state = normalizeState(parsed, false);
-          window._lastLoadedTpl = null;
-          const pitModeEl = document.getElementById('polPitMode');
-          if (pitModeEl) pitModeEl.value = (state.policy && state.policy.pitMode) || '5tier';
-          saveState();
-          renderAll();
-          showToast('Đã khôi phục dữ liệu thành công');
+          applyRestoredState(parsed);
         } catch (err) {
           showToast('Lỗi đọc tệp JSON sao lưu');
         }
@@ -332,14 +408,25 @@ let state = loadState();
     // ==================== SALARY MATH ====================
     function calcVietnamPit(taxableIncome) {
       if (taxableIncome <= 0) return 0;
-      // Biểu lũy tiến 5 bậc — Luật Thuế TNCN số 109/2025/QH15 (kỳ tính thuế 2026)
-      const brackets = [
-        [10000000, 0.05],
-        [30000000, 0.10],
-        [60000000, 0.20],
-        [100000000, 0.30],
-        [Infinity, 0.35]
-      ];
+      // Biểu lũy tiến 5 bậc (Luật Thuế TNCN 109/2025/QH15) hoặc 7 bậc (chế độ đối chiếu)
+      const mode = (state && state.policy && state.policy.pitMode) || '5tier';
+      const brackets = mode === '5tier'
+        ? [
+            [10000000, 0.05],
+            [30000000, 0.10],
+            [60000000, 0.20],
+            [100000000, 0.30],
+            [Infinity, 0.35]
+          ]
+        : [
+            [5000000, 0.05],
+            [10000000, 0.10],
+            [18000000, 0.15],
+            [32000000, 0.20],
+            [52000000, 0.25],
+            [80000000, 0.30],
+            [Infinity, 0.35]
+          ];
       let tax = 0, prev = 0;
       for (const [limit, rate] of brackets) {
         if (taxableIncome > prev) {
@@ -374,16 +461,93 @@ let state = loadState();
     }
 
     // ==================== NAVIGATION & SUB-TABS ====================
+    function isTabVisible(tabId) {
+      const el = document.getElementById('tab-' + tabId);
+      return !el || el.classList.contains('active');
+    }
+
+    const _v14DirtyTabs = { overview: true, work: true, saving: true, invest: true, career: true, life: true };
+    function markAllTabsDirty() {
+      Object.keys(_v14DirtyTabs).forEach(k => { _v14DirtyTabs[k] = true; });
+    }
+    function renderTabIfNeeded(tabId) {
+      const resolved = tabId === 'finance' ? (state.lastFinanceTab || 'saving') : tabId;
+      if (!_v14DirtyTabs[resolved]) return;
+      _v14DirtyTabs[resolved] = false;
+      if (resolved === 'overview') {
+        renderHabits();
+        renderWeeklyReviews();
+        renderSmartAlerts();
+        renderQuarterlyReview();
+        renderPinnedShortcuts();
+      } else if (resolved === 'life') {
+        renderLifePlaybooks();
+        renderLifeDeep();
+        renderFitnessAndLeave();
+        renderElderCare();
+        applyLifeStageAccordions();
+      } else if (resolved === 'work') {
+        renderInnovations();
+        renderRoiCalc();
+        renderWorkScenarios();
+        renderTemplatePreview();
+        renderFlashcard();
+        if (typeof renderModulesV13All !== 'function') { renderDefenseQa(); renderMicroLibrary(); }
+        renderFieldTools();
+        updateDefTimerUI();
+      } else if (resolved === 'career') {
+        renderCareer();
+        renderQuarterAndLearning();
+        renderEvidences();
+        renderGradAndImrad();
+        applyLifeStageAccordions();
+      } else if (resolved === 'saving') {
+        renderBudget();
+        renderLumpSum();
+        renderNoxhAndFamily();
+        renderFloatingShockAndDualIncome();
+        applyLifeStageAccordions();
+      } else if (resolved === 'invest') {
+        renderInvest();
+        renderDepositsAndDca();
+      }
+      if (typeof renderModulesV13All === 'function') renderModulesV13All();
+      if (typeof renderV14All === 'function') renderV14All();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function switchTab(tabId) {
-      state.activeTab = tabId;
+      const resolved = tabId === 'finance' ? (state.lastFinanceTab || 'saving') : tabId;
+      const isFinance = resolved === 'saving' || resolved === 'invest';
+      const navTarget = isFinance ? 'finance' : resolved;
+      if (isFinance) state.lastFinanceTab = resolved;
+      state.activeTab = resolved;
       saveState();
 
       document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.toggle('active', p.id === 'tab-' + tabId);
+        p.classList.toggle('active', p.id === 'tab-' + resolved);
       });
+      renderTabIfNeeded(resolved);
+
+      const finBar = document.getElementById('financeModeBar');
+      const finSum = document.getElementById('financeUnifiedSummary');
+      if (finBar) finBar.classList.toggle('hidden', !isFinance);
+      if (finSum) finSum.classList.toggle('hidden', !isFinance);
+      if (isFinance) {
+        document.querySelectorAll('[data-finance-mode]').forEach(btn => {
+          const active = btn.dataset.financeMode === resolved;
+          btn.classList.toggle('bg-olive-800', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-stone-600', !active);
+          btn.classList.toggle('dark:text-olive-200', !active);
+        });
+        if (typeof renderUnifiedFinanceSummary === 'function') renderUnifiedFinanceSummary();
+      }
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
+        const isActive = btn.dataset.tab === navTarget;
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
         btn.classList.toggle('bg-brass-500', isActive);
         btn.classList.toggle('text-olive-900', isActive);
         btn.classList.toggle('font-bold', isActive);
@@ -392,7 +556,8 @@ let state = loadState();
       });
 
       document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabId;
+        const isActive = btn.dataset.tab === navTarget;
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
         btn.classList.toggle('text-olive-900', isActive);
         btn.classList.toggle('dark:text-brass-300', isActive);
         btn.classList.toggle('bg-olive-100', isActive);
@@ -402,13 +567,13 @@ let state = loadState();
         btn.classList.toggle('dark:text-olive-300', !isActive);
       });
 
-      if (tabId === 'life') renderRadarChart();
-      if (tabId === 'saving') {
+      if (resolved === 'life') renderRadarChart();
+      if (resolved === 'saving') {
         switchSavingSubTab(state.savingSubTab || 'salary');
         renderBudget();
       }
-      if (tabId === 'work') switchWorkSubTab(state.workSubTab || 'skills');
-      if (tabId === 'invest') renderInvest();
+      if (resolved === 'work') switchWorkSubTab(state.workSubTab || 'skills');
+      if (resolved === 'invest') { renderInvest(); renderNetWorth(); }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -593,7 +758,7 @@ let state = loadState();
         if (bEl) bEl.style.width = promoPct + '%';
         if (dEl) dEl.textContent = `Lên ${rMeta.nextRank}: đã qua ${elapsedMonths}/${totalMonths} tháng (${promoPct}%) theo Điều 17 Luật Sĩ quan.`;
       } else {
-        if (yEl) yEl.innerHTML = `Đạt trần <span class="text-sm font-medium text-stone-500 dark:text-olive-300">(${rankName})</span>`;
+        if (yEl) yEl.innerHTML = `Đạt trần <span class="text-sm font-medium text-stone-500 dark:text-olive-300">(${escapeHtml(rankName)})</span>`;
         if (bEl) bEl.style.width = '100%';
         if (dEl) dEl.textContent = `Đang giữ quân hàm ${rankName} (phong năm ${startY}).`;
       }
@@ -642,6 +807,7 @@ let state = loadState();
     }
 
     function renderRadarChart() {
+      if (!isTabVisible('life')) return;
       const s = state.radarScores;
       const isDark = !!state.darkMode;
       const labels = [
@@ -844,7 +1010,7 @@ let state = loadState();
       return [...FLASHCARDS, ...(state.customFlashcards || [])];
     }
 
-    // v12.3: giới hạn thẻ MỚI mỗi ngày để không dồn cả bộ 120 thẻ vào ngày đầu
+    // v13.5: giới hạn thẻ MỚI mỗi ngày để không dồn cả bộ 120 thẻ vào ngày đầu
     const FC_NEW_PER_DAY = 20;
     const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
     function srsNextBox(box, rating) {
@@ -923,6 +1089,10 @@ let state = loadState();
       document.getElementById('fcCatFilter').value = state.fcCatFilter || 'all';
       document.getElementById('fcOnlyUnknown').checked = !!state.fcOnlyUnknown;
 
+      const newLeft = Math.max(0, FC_NEW_PER_DAY - getNewIntroducedToday());
+      const newInfo = document.getElementById('fcNewInfo');
+      if (newInfo) newInfo.textContent = `Thẻ mới hôm nay: còn ${newLeft}/${FC_NEW_PER_DAY}`;
+
       if (pool.length === 0) {
         document.getElementById('fcCategory').textContent = 'Hoàn thành bộ lọc';
         document.getElementById('fcCounter').textContent = '0 / 0';
@@ -931,6 +1101,10 @@ let state = loadState();
         document.getElementById('fcFlipHint').textContent = '';
         document.getElementById('fcKnownTag').textContent = '✓ 100%';
         document.getElementById('fcDeleteCustomBtn')?.classList.add('hidden');
+        document.querySelectorAll('.fc-srs-btn').forEach(b => {
+          b.classList.add('opacity-50');
+          b.setAttribute('aria-disabled', 'true');
+        });
         return;
       }
 
@@ -939,7 +1113,7 @@ let state = loadState();
       const card = pool[idx];
       const isKnown = !!state.fcKnown[card.id];
       const srs = (state.fcSrs || {})[card.id];
-      // v12.3: nhãn số ngày tính đúng theo thuật toán thật
+      // v13.5: nhãn số ngày tính đúng theo thuật toán thật
       const curBox = srs ? (Number(srs.box) || 0) : 0;
       const easyHint = document.getElementById('fcEasyHint');
       if (easyHint) easyHint.textContent = `+${SRS_INTERVALS[srsNextBox(curBox, 'easy')]} ngày`;
@@ -949,10 +1123,6 @@ let state = loadState();
         b.classList.toggle('opacity-50', !state.fcFlipped);
         b.setAttribute('aria-disabled', state.fcFlipped ? 'false' : 'true');
       });
-      const newLeft = Math.max(0, FC_NEW_PER_DAY - getNewIntroducedToday());
-      const newInfo = document.getElementById('fcNewInfo');
-      if (newInfo) newInfo.textContent = `Thẻ mới hôm nay: còn ${newLeft}/${FC_NEW_PER_DAY}`;
-
       document.getElementById('fcCategory').textContent = card.cat;
       document.getElementById('fcCounter').textContent = `Thẻ ${idx + 1} / ${pool.length}`;
       document.getElementById('fcKnownTag').textContent = srs && srs.nextDue > getTodayKey() ? `✓ Ôn lại: ${srs.nextDue}` : (isKnown ? '✓ Đã thuộc' : 'Cần ôn');
@@ -1171,9 +1341,10 @@ let state = loadState();
       const latest = hist.length ? (hist[hist.length - 1].assets - hist[hist.length - 1].debt) : 0;
       const badge = document.getElementById('currentNetWorthBadge');
       if (badge) badge.textContent = `Tài sản ròng: ${latest.toLocaleString('vi-VN')} tr đ`;
+      if (typeof renderUnifiedFinanceSummary === 'function') renderUnifiedFinanceSummary();
 
       const canvas = document.getElementById('netWorthChart');
-      if (!canvas || typeof Chart === 'undefined') return;
+      if (!canvas || typeof Chart === 'undefined' || !isTabVisible('invest')) return;
       if (netWorthChartInstance) netWorthChartInstance.destroy();
 
       netWorthChartInstance = new Chart(canvas, {
@@ -1388,7 +1559,7 @@ let state = loadState();
         const computedYears = new Array(RANK_LADDER.length).fill(baseStartY);
         let ry = baseStartY;
         for (let i = curRankIdx + 1; i < RANK_LADDER.length; i++) {
-          // v12.3: thăng quân hàm trước niên hạn chỉ áp dụng cho LẦN thăng kế tiếp, không cộng dồn mọi cấp
+          // v13.5: thăng quân hàm trước niên hạn chỉ áp dụng cho LẦN thăng kế tiếp, không cộng dồn mọi cấp
           ry += Math.max(1, (RANK_LADDER[i - 1].yearsToNext || 4) + (i === curRankIdx + 1 ? shift : 0));
           computedYears[i] = ry;
         }
@@ -1514,7 +1685,7 @@ let state = loadState();
 
       const canvas = document.getElementById('budgetChart');
       const isDark = !!state.darkMode;
-      if (canvas && typeof Chart !== 'undefined') {
+      if (canvas && typeof Chart !== 'undefined' && isTabVisible('saving')) {
         if (budgetChartInstance) budgetChartInstance.destroy();
         budgetChartInstance = new Chart(canvas, {
           type: 'doughnut',
@@ -1543,6 +1714,7 @@ let state = loadState();
       renderBigGoals(amtSave);
       renderRentBuy();
       if (typeof renderFloatingShockAndDualIncome === 'function') renderFloatingShockAndDualIncome();
+      if (typeof renderUnifiedFinanceSummary === 'function') renderUnifiedFinanceSummary();
       updateOverviewKpis();
     }
 
@@ -1657,7 +1829,7 @@ let state = loadState();
         return;
       }
 
-      // v12.3: các mục tiêu chạy SONG SONG cùng dùng chung ngân sách tích lũy → xét khả thi theo tổng cộng dồn,
+      // v13.5: các mục tiêu chạy SONG SONG cùng dùng chung ngân sách tích lũy → xét khả thi theo tổng cộng dồn,
       // ưu tiên mục tiêu có hạn gần nhất trước.
       const needOf = g => (Math.max(0, (Math.max(1, Number(g.targetTr) || 1)) - Math.max(0, Number(g.savedTr) || 0)) * 1000000) / Math.max(1, Number(g.months) || 1);
       const order = [...state.bigGoals].sort((a, b) => (Number(a.months) || 0) - (Number(b.months) || 0));
@@ -1679,7 +1851,7 @@ let state = loadState();
         const remainTr = Math.max(0, target - saved);
         const needPerMonthVnd = (remainTr * 1000000) / months;
         const pct = Math.min(100, Math.round((saved / target) * 100));
-        const feasible = (cumNeed[g.id] || needPerMonthVnd) <= monthlySaveBudget;
+        const feasible = remainTr === 0 || (cumNeed[g.id] || needPerMonthVnd) <= monthlySaveBudget;
 
         return `
           <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-2 text-xs">
@@ -1777,7 +1949,7 @@ let state = loadState();
         : 'Đường "Giá trị thực sau lạm phát" quy đổi tài sản tương lai về sức mua đồng tiền hôm nay.';
 
       const canvas = document.getElementById('investChart');
-      if (canvas && typeof Chart !== 'undefined') {
+      if (canvas && typeof Chart !== 'undefined' && isTabVisible('invest')) {
         if (investChartInstance) investChartInstance.destroy();
         investChartInstance = new Chart(canvas, {
           type: 'line',
@@ -1901,7 +2073,7 @@ let state = loadState();
         { title: 'BHYT thân nhân quân nhân 100% ngân sách (TT 98/2025/TT-BQP)', sub: 'Đời sống · Chế độ sĩ quan', tab: 'life' },
         ...WORK_SCENARIOS.map(s => ({ title: s.title, sub: 'Công việc Z181 · Tình huống', tab: 'work', workSub: 'skills' })),
         { title: 'Mẫu báo cáo BLUF, Đề cương sáng kiến Sao Mai, Tự kiểm điểm', sub: 'Công việc Z181 · Mẫu biểu', tab: 'work', workSub: 'templates' },
-        ...FLASHCARDS.map(f => ({ title: `${f.term} — ${f.meaning}`, sub: 'Flashcard Anh ngữ · ' + f.cat, tab: 'work', workSub: 'flashcards' })),
+        ...getAllFlashcards().map(f => ({ title: `${f.term} — ${f.meaning}`, sub: 'Flashcard Anh ngữ · ' + f.cat, tab: 'work', workSub: 'flashcards' })),
         ...CAREER_MILESTONES.map(m => ({ title: m.title, sub: 'Thăng tiến · ' + m.pillar, tab: 'career' })),
         { title: 'Bộ tính lương thực nhận Thượng úy, thâm niên & BHXH 8%', sub: 'Tiết kiệm · Tính lương', tab: 'saving', savingSub: 'salary' },
         { title: 'Sổ ghi chi tiêu nhanh & Mục tiêu mua nhà / kết hôn', sub: 'Tiết kiệm · Quản lý chi tiêu', tab: 'saving', savingSub: 'expenses' },
@@ -2000,9 +2172,22 @@ let state = loadState();
         btn.addEventListener('click', () => switchSavingSubTab(btn.dataset.savingSub));
       });
 
-      // Modals close buttons
+      // Modals close buttons, backdrop click & Escape key
       document.querySelectorAll('[data-close-modal]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      ['quickAddModal', 'searchModal', 'confirmModal', 'printModal', 'profileModal', 'backupModal'].forEach(mid => {
+        const mEl = document.getElementById(mid);
+        if (mEl) {
+          mEl.addEventListener('click', e => { if (e.target === mEl) closeModal(mid); });
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        ['backupModal', 'confirmModal', 'profileModal', 'printModal', 'searchModal', 'quickAddModal'].forEach(mid => {
+          const mEl = document.getElementById(mid);
+          if (mEl && !mEl.classList.contains('hidden')) closeModal(mid);
+        });
       });
       document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
         closeModal('confirmModal');
@@ -2086,6 +2271,7 @@ let state = loadState();
         if (!note || amount <= 0) return;
         const qSub = document.getElementById('qExpSubCat');
         state.expenses.push({ id: 'ex_' + Date.now(), note, amount, cat, subCat: qSub ? qSub.value : 'Khác', date: getTodayKey() });
+        state.selectedExpenseMonth = getCurrentMonthKey();
         document.getElementById('qExpNote').value = '';
         document.getElementById('qExpAmt').value = '';
         saveState();
@@ -2100,7 +2286,7 @@ let state = loadState();
         const area = document.getElementById('qInnoArea').value;
         const impact = document.getElementById('qInnoImpact').value.trim();
         if (!title) return;
-        state.innovations.unshift({ id: 'in_' + Date.now(), title, area, impact, status: 'Ý tưởng' });
+        state.innovations.unshift({ id: 'in_' + Date.now(), title, area, impact, status: INNO_STATUS_ORDER[0] });
         document.getElementById('qInnoTitle').value = '';
         document.getElementById('qInnoImpact').value = '';
         saveState();
@@ -2137,20 +2323,24 @@ let state = loadState();
       const mobileDrawer = document.getElementById('mobileDrawer');
       if (mobileMenuBtn && mobileDrawer) {
         mobileMenuBtn.addEventListener('click', () => mobileDrawer.classList.toggle('hidden'));
+        mobileDrawer.addEventListener('click', e => {
+          if (e.target.closest('button')) mobileDrawer.classList.add('hidden');
+        });
       }
 
       // Reset all data (with safe confirm modal)
       document.getElementById('resetAllBtn').addEventListener('click', () => {
         askConfirm('Bạn có chắc chắn muốn đặt lại toàn bộ dữ liệu (thói quen, sổ chi tiêu, sáng kiến, mục tiêu) về mặc định không? Dữ liệu của các bản cũ còn lưu trong máy cũng sẽ bị xóa.', () => {
           state = deepClone(DEFAULT_STATE);
-          // v12.3: xóa cả dữ liệu cá nhân của các phiên bản cũ (v1–v11) còn sót trong localStorage
+          // v13.5: xóa cả dữ liệu cá nhân của các phiên bản cũ (v1–v11) còn sót trong localStorage
           try {
             Object.keys(localStorage).filter(k => /^z181_officer_compass_v\d+$/.test(k) && k !== STORAGE_KEY).forEach(k => localStorage.removeItem(k));
           } catch (e) {}
           window._lastLoadedTpl = null;
           const pitModeEl = document.getElementById('polPitMode');
           if (pitModeEl) pitModeEl.value = DEFAULT_STATE.policy.pitMode || '5tier';
-          saveState();
+          if (typeof window.invalidateV14SearchIndex === 'function') window.invalidateV14SearchIndex();
+          saveStateImmediate();
           renderAll();
           showToast('Đã khôi phục dữ liệu mặc định');
         });
@@ -2226,7 +2416,7 @@ let state = loadState();
         const impactEl = document.getElementById('innoImpact');
         const title = titleEl.value.trim();
         if (!title) return;
-        state.innovations.unshift({ id: 'in_' + Date.now(), title, area: areaEl.value, impact: impactEl.value.trim(), status: 'Ý tưởng' });
+        state.innovations.unshift({ id: 'in_' + Date.now(), title, area: areaEl.value, impact: impactEl.value.trim(), status: INNO_STATUS_ORDER[0] });
         titleEl.value = '';
         impactEl.value = '';
         saveState();
@@ -2308,7 +2498,8 @@ let state = loadState();
       document.querySelectorAll('.fc-srs-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const pool = getFilteredFlashcards();
-          const card = pool[state.fcIndex];
+          if (!pool.length) return;
+          const card = pool[((state.fcIndex % pool.length) + pool.length) % pool.length];
           if (!card) return;
           if (!state.fcFlipped) {
             // Bắt buộc lật thẻ (tự kiểm tra nghĩa) trước khi tự chấm mức nhớ
@@ -2323,11 +2514,12 @@ let state = loadState();
       });
       document.getElementById('fcMarkKnownBtn').addEventListener('click', () => {
         const pool = getFilteredFlashcards();
-        const card = pool[state.fcIndex];
+        if (!pool.length) return;
+        const card = pool[((state.fcIndex % pool.length) + pool.length) % pool.length];
         if (!card) return;
         state.fcKnown[card.id] = !state.fcKnown[card.id];
         if (!state.fcSrs) state.fcSrs = {};
-        // v12.3: "Đã thuộc" đồng bộ với lịch SRS (hộp cao nhất, ôn lại sau 30 ngày); bỏ đánh dấu → ôn lại ngay
+        // v13.5: "Đã thuộc" đồng bộ với lịch SRS (hộp cao nhất, ôn lại sau 30 ngày); bỏ đánh dấu → ôn lại ngay
         state.fcSrs[card.id] = state.fcKnown[card.id]
           ? { box: SRS_INTERVALS.length - 1, nextDue: addDaysToKey(getTodayKey(), SRS_INTERVALS[SRS_INTERVALS.length - 1]) }
           : { box: 0, nextDue: getTodayKey() };
@@ -2339,7 +2531,8 @@ let state = loadState();
 
       document.getElementById('fcDeleteCustomBtn')?.addEventListener('click', () => {
         const pool = getFilteredFlashcards();
-        const card = pool[state.fcIndex];
+        if (!pool.length) return;
+        const card = pool[((state.fcIndex % pool.length) + pool.length) % pool.length];
         if (!card || !(state.customFlashcards || []).some(c => c.id === card.id)) return;
         askConfirm(`Xóa thẻ tự thêm «${card.term}»?`, () => {
           state.customFlashcards = (state.customFlashcards || []).filter(c => c.id !== card.id);
@@ -2510,6 +2703,7 @@ let state = loadState();
         renderBudget();
         renderCareer();
         if (typeof syncDynamicLabelsV11 === 'function') syncDynamicLabelsV11();
+        if (typeof syncDynamicProfileCopy === 'function') syncDynamicProfileCopy();
         if (typeof renderPromoReadiness === 'function') renderPromoReadiness();
         renderTemplatePreview();
         renderGradAndImrad();
@@ -2564,6 +2758,7 @@ let state = loadState();
         if (!note || amount <= 0) return;
         const subCatEl = document.getElementById('expSubCat');
         state.expenses.push({ id: 'ex_' + Date.now(), note, amount, cat: catEl.value, subCat: subCatEl ? subCatEl.value : 'Khác', date: getTodayKey() });
+        state.selectedExpenseMonth = getCurrentMonthKey();
         noteEl.value = '';
         amtEl.value = '';
         saveState();
@@ -2728,6 +2923,7 @@ let state = loadState();
         renderTemplatePreview();
         renderGradAndImrad();
         if (typeof syncDynamicLabelsV11 === 'function') syncDynamicLabelsV11();
+        if (typeof syncDynamicProfileCopy === 'function') syncDynamicProfileCopy();
         if (typeof renderPromoReadiness === 'function') renderPromoReadiness();
         closeModal('profileModal');
         showToast(_keptManual ? 'Đã lưu Hồ sơ — giữ nguyên mức lương bạn đã nhập tay' : 'Đã cập nhật Hồ sơ Sĩ quan & tự điền mẫu biểu');
@@ -2922,7 +3118,7 @@ let state = loadState();
       const baseDays = Number(document.getElementById('leaveYears')?.value) || 20;
       const distDays = Number(document.getElementById('leaveDist')?.value) || 0;
       const specDays = Number(document.getElementById('leaveSpecial')?.value) || 0;
-      // v12.3: phép việc riêng KHÔNG cộng vào quỹ phép năm; ngày đi đường tính riêng theo quy định
+      // v13.5: phép việc riêng KHÔNG cộng vào quỹ phép năm; ngày đi đường tính riêng theo quy định
       const totalDays = baseDays + distDays;
       const leaveRes = document.getElementById('leaveCalcResult');
       if (leaveRes) {
@@ -3095,6 +3291,16 @@ let state = loadState();
       if (dueFc > 0) {
         alerts.push(`📚 Có <strong>${dueFc} thẻ Flashcard</strong> tiếng Anh kỹ thuật đến hạn ôn SRS hôm nay (5 phút).`);
       }
+      const hasUserData = (state.expenses && state.expenses.length > 0) || (state.innovations && state.innovations.length > 0) || (state.netWorthHistory && state.netWorthHistory.length > 0) || (state.evidences && state.evidences.length > 0);
+      if (hasUserData) {
+        const lastBkMs = state.lastBackupDate ? new Date(state.lastBackupDate).getTime() : 0;
+        const daysSinceBk = lastBkMs ? Math.floor((todayMs - lastBkMs) / 86400000) : 999;
+        if (daysSinceBk >= 30) {
+          alerts.push(state.lastBackupDate
+            ? `🔒 Đã <strong>${daysSinceBk} ngày</strong> kể từ lần sao lưu cuối (${escapeHtml(state.lastBackupDate)}). Nên xuất bản sao lưu mã hóa AES-256 để phòng mất dữ liệu trình duyệt.`
+            : `🔒 Bạn chưa sao lưu dữ liệu cá nhân lần nào — bấm biểu tượng <strong>Xuất sao lưu</strong> để tạo tệp JSON (có tùy chọn mã hóa mật khẩu AES-256).`);
+        }
+      }
       const dow = new Date().getDay();
       if (dow === 0 || dow === 6) {
         alerts.push(`📝 Cuối tuần rồi — đừng quên dành 5 phút ghi <strong>Nhật ký Tổng kết tuần</strong> ở phía dưới!`);
@@ -3159,7 +3365,7 @@ let state = loadState();
         e.preventDefault();
         const bank = document.getElementById('depBank').value.trim();
         const amount = Number(document.getElementById('depAmount').value) || 0;
-        const rate = Number(document.getElementById('depRate').value) || 5.5;
+        const rate = Math.max(0, parseNum(document.getElementById('depRate').value, 5.5));
         const maturity = document.getElementById('depMaturity').value;
         if (!bank || amount <= 0 || !maturity) return;
         if (!state.deposits) state.deposits = [];
@@ -3359,7 +3565,7 @@ let state = loadState();
       const w = mw / 1000;
       const vrms = Math.sqrt(w * 50);
       const vpp = vrms * 2 * Math.SQRT2;
-      // v12.3: tự chọn tiền tố SI (W → mW → µW → nW → pW → fW) để đọc được độ nhạy thu −90…−130 dBm
+      // v13.5: tự chọn tiền tố SI (W → mW → µW → nW → pW → fW) để đọc được độ nhạy thu −90…−130 dBm
       const fmtSi = (val, unit) => {
         const pref = [['', 1], ['m', 1e-3], ['µ', 1e-6], ['n', 1e-9], ['p', 1e-12], ['f', 1e-15], ['a', 1e-18]];
         if (val === 0) return `0 ${unit}`;
@@ -3571,8 +3777,8 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
     function initV9Events() {
       document.getElementById('smdCodeInput')?.addEventListener('input', decodeSmdResistor);
       ['pcbCurrent', 'pcbTempRise', 'pcbCopperOz', 'pcbLayer'].forEach(id => {
-        document.getElementById(id)?.addEventListener('input', calcPcbTrace);
-        document.getElementById(id)?.addEventListener('change', calcPcbTrace);
+        document.getElementById(id)?.addEventListener('input', () => calcPcbTrace());
+        document.getElementById(id)?.addEventListener('change', () => calcPcbTrace());
       });
       document.getElementById('rfDbmInput')?.addEventListener('input', calcRfDbm);
       document.getElementById('smtFaultSearch')?.addEventListener('input', renderFieldTools);
@@ -3653,6 +3859,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
           else state.netWorthHistory.push({ label, assets: Math.round(tot), debt: 0 });
           saveState();
           renderNetWorth();
+          renderAnnualPortfolio();
           showToast(`Đã cập nhật Tài sản ròng kỳ ${label}: ${Math.round(tot)} tr`);
         };
         if (idx >= 0) {
@@ -3735,7 +3942,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
 
     async function exportCsvFile(filename, rows) {
       try {
-        // v12.3: chặn chèn công thức khi mở bằng Excel/Numbers (ô văn bản bắt đầu bằng = + - @)
+        // v13.5: chặn chèn công thức khi mở bằng Excel/Numbers (ô văn bản bắt đầu bằng = + - @)
         const safeCell = v => {
           if (typeof v === 'number') return String(v);
           let s = String(v ?? '');
@@ -3828,7 +4035,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
         (state.evidences || []).forEach(ev => rows.push([ev.year, ev.type, ev.title, ev.ref || '']));
         exportCsvFile(`chung_cu_thi_dua_z181_${getTodayKey()}.csv`, rows);
       });
-      // v12.3: đồng hồ tính theo mốc thời gian thực (Date.now) → không chạy chậm/dừng khi iPhone khóa màn hình hay chuyển app
+      // v13.5: đồng hồ tính theo mốc thời gian thực (Date.now) → không chạy chậm/dừng khi iPhone khóa màn hình hay chuyển app
       let defTimerEndAt = 0;
       const tickDefTimer = () => {
         const left = Math.max(0, Math.round((defTimerEndAt - Date.now()) / 1000));
@@ -3862,36 +4069,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
       applyTheme();
       applyPrivacyMode();
       ensureDailyHabitReset();
-      renderHabits();
-      renderWeeklyReviews();
-      renderLifePlaybooks();
-      renderLifeDeep();
-      renderInnovations();
-      renderRoiCalc();
-      renderWorkScenarios();
-      renderTemplatePreview();
-      renderFlashcard();
-      if (typeof renderV11All !== 'function') renderDefenseQa();
-      renderCareer();
-      renderQuarterAndLearning();
-      renderBudget();
-      renderLumpSum();
-      renderInvest();
-      renderFitnessAndLeave();
-      renderNoxhAndFamily();
-      renderDepositsAndDca();
-      if (typeof renderV11All !== 'function') renderMicroLibrary();
-      renderEvidences();
-      renderSmartAlerts();
-      renderFieldTools();
-      renderGradAndImrad();
-      renderElderCare();
-      renderFloatingShockAndDualIncome();
-      renderQuarterlyReview();
-      renderPinnedShortcuts();
-      applyLifeStageAccordions();
-      updateDefTimerUI();
-      if (typeof renderV11All === 'function') renderV11All();
+      markAllTabsDirty();
       switchWorkSubTab(state.workSubTab || 'skills');
       switchSavingSubTab(state.savingSubTab || 'salary');
       switchTab(state.activeTab || 'overview');
@@ -3903,17 +4081,33 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
       initV8Events();
       initV9Events();
       initV10Events();
-      if (typeof initV11Events === 'function') initV11Events();
+      if (typeof initModulesV13Events === 'function') initModulesV13Events();
       renderAll();
     });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        const hadController = !!navigator.serviceWorker.controller;
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-        // v12.3: báo khi bản mới đã cài xong (toàn bộ tệp cùng phiên bản) — người dùng tự tải lại, không mất dữ liệu đang nhập
+        let swReloading = false;
+        const notifyWaiting = (worker) => {
+          if (!worker) return;
+          window.__z181WaitingSw = worker;
+          if (typeof showSwUpdateBanner === 'function') showSwUpdateBanner();
+          else showToast('Đã sẵn sàng phiên bản mới — tải lại để áp dụng');
+        };
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          if (reg.waiting && navigator.serviceWorker.controller) notifyWaiting(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) notifyWaiting(nw);
+            });
+          });
+        }).catch(() => {});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadController) showToast('Đã tải bản cập nhật mới — đóng và mở lại ứng dụng để dùng phiên bản mới');
+          if (swReloading) return;
+          swReloading = true;
+          window.location.reload();
         });
       });
     }
