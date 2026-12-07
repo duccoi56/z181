@@ -1,0 +1,27 @@
+HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG "LA BÀN SĨ QUAN TRẺ — Z181 (v12.1)" TRÊN IPHONE
+==========================================================================
+
+PHIÊN BẢN v12.1 — NÂNG CẤP SÂU TOÀN DIỆN 4 GIAI ĐOẠN (100% NGOẠI TUYẾN):
+1. Giai đoạn 1 — Chuẩn hóa Pháp lý 2026 & Khử nhiễu Dữ liệu:
+   - Cập nhật chuẩn Lương cơ sở 2.530.000 đ (NĐ 161/2026/NĐ-CP) & Giảm trừ gia cảnh Thuế TNCN 15,5 triệu / 6,2 triệu (NQ 110/2025/UBTVQH15), kèm nút "Chuẩn 2026" 1 chạm trong Hồ sơ.
+   - Làm sạch 80 Flashcard kỹ thuật Z181 (0 thẻ trùng lặp) và sửa triệt để thuật toán lặp lại ngắt quãng (SRS).
+   - Tự động di chuyển dữ liệu người dùng từ v10 sang v12.1 không mất lịch sử.
+2. Giai đoạn 2 — Giáo trình Bỏ túi & Công cụ Hiện trường Z181:
+   - Mở rộng lên 12 chuyên đề kỹ thuật chiều sâu 4 phần (Bản chất, Công thức/Ngưỡng chuẩn, Tình huống Z181, Checklist trong ca) có bộ lọc chủ đề.
+   - Bổ sung 3 công cụ kỹ thuật chạy 100% offline: Tra cứu cấp nhạy ẩm MSL (J-STD-033), Cách điện PCB (IPC-2221 Clearance), Máy tính năng lực quy trình (Cpk · FPY · DPMO).
+   - Bổ sung Bảng thông số lò Reflow chuẩn (Sn63/Pb37 khí tài vs SAC305 lưỡng dụng) & 14 tình huống thực chiến 2 bước (thêm 2 tình huống hàng kinh tế lưỡng dụng).
+3. Giai đoạn 3 — Quản trị Sáng kiến, Nghiên cứu & Quy hoạch Cán bộ:
+   - Nâng cấp 15 câu hỏi phản biện Hội đồng Khoa học chia 3 tầng kèm kịch bản trả lời mẫu 45 giây & bẫy cần tránh.
+   - Thang tự chấm điểm hồ sơ Sáng kiến Sao Mai / TTST (100 điểm).
+   - Playbook Chuyển dịch Tư duy Quản lý cơ sở (4 trụ cột), Hướng dẫn viết bài báo IMRaD 5 bước và Ma trận Sẵn sàng Quy hoạch & Thăng quân hàm tự động.
+4. Giai đoạn 4 — Tài chính thực chiến VN & Đời sống Gia đình:
+   - Giáo án rèn luyện thể lực 8 tuần tự động nhắm đúng môn chưa đạt Giỏi.
+   - Quy trình chuyển tuyến BHYT thân nhân (BV 108/354/103), lịch tầm soát cha mẹ 55+/65+ & kịch bản trao đổi tài chính tiền hôn nhân.
+   - Bài toán Thuê vs Mua NOXH (cập nhật NĐ 100/2024/NĐ-CP) thêm chi phí cơ hội vốn trả trước & so sánh Tài sản ròng sau 5–10 năm.
+   - Mô phỏng Đầu tư có khấu trừ thuế/phí thực tế VN (~0,8%/năm + 0,1% thuế bán), Bear Market Playbook (-10% đến -40%) & Bảng thuế/phí các kênh đầu tư VN.
+
+CÁCH CÀI ĐẶT TRÊN IPHONE (SAFARI PWA 100% OFFLINE):
+1. Giải nén "la_ban_z181_ios_pwa_v12.1.zip" và tải lên máy chủ HTTPS cá nhân (GitHub Pages / Cloudflare Pages / Netlify).
+2. Mở đường dẫn bằng trình duyệt Safari trên iPhone.
+3. Nhấn nút Chia sẻ (Share) ở thanh dưới cùng → chọn "Thêm vào MH chính" (Add to Home Screen).
+4. Mở biểu tượng "La Bàn Z181" từ màn hình chính — ứng dụng tự động lưu đệm toàn bộ (sw.js v12.1) để chạy mượt 100% không cần mạng.

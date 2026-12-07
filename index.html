@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="La Bàn Z181">
+  <meta name="theme-color" content="#142921">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <title>La Bàn Sĩ Quan Trẻ — Z181 (v12.2 · TC CNQP)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f6f7f5;
+      color: #1c2420;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    html.dark body {
+      background-color: #0e1613;
+      color: #e6ece8;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-panel, .sub-panel { display: none; }
+    .tab-panel.active, .sub-panel.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] { accent-color: #1e3a2f; }
+    html.dark input[type="range"] { accent-color: #c59b38; }
+
+    @media print {
+      header, #mobileBottomNav, #quickFab, #toast, #searchModal, #quickAddModal, #confirmModal, main { display: none !important; }
+      #printModal { display: block !important; position: static !important; background: white !important; padding: 0 !important; }
+      #printModal .no-print { display: none !important; }
+      #printModalContent { box-shadow: none !important; border: none !important; max-width: 100% !important; color: #000 !important; background: #fff !important; }
+    }
+    html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+    header { padding-top: env(safe-area-inset-top); }
+    #mobileBottomNav { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.375rem; }
+    @media (min-width: 640px) {
+      .heatmap-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1023px) {
+      main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)) !important; }
+      #quickFab { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
+      #toast { bottom: calc(5.25rem + env(safe-area-inset-bottom)) !important; }
+    }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    body.privacy-mode .money-sensitive {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.15s ease;
+    }
+    body.privacy-mode .money-sensitive:active,
+    body.privacy-mode .money-sensitive:hover {
+      filter: blur(0px);
+    }
+    .v10-collapsed > :not(.v10-acc-banner) { display: none !important; }
+    /* Missing utility classes fallback (v12.2) */
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .pt-4 { padding-top: 1rem; }
+    .accent-olive-800 { accent-color: #1e3a2f; }
+    .bg-olive-50\/70 { background-color: rgb(243 246 243 / 0.7); }
+    .bg-white\/90 { background-color: rgb(255 255 255 / 0.9); }
+    .border-olive-200\/70 { border-color: rgb(202 217 205 / 0.7); }
+    .border-olive-700\/80 { border-color: rgb(42 82 65 / 0.8); }
+    html.dark .dark\:text-brass-300\/90 { color: rgb(232 204 122 / 0.9); }
+    .divide-stone-200 > :not([hidden]) ~ :not([hidden]) { border-color: #e7e5e4; }
+    .hover\:bg-stone-300:hover { background-color: #d6d3d1; }
+    @media (min-width: 1536px) {
+      .\32xl\:inline-flex { display: inline-flex; }
+      .\32xl\:flex { display: flex; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-olive-200 selection:text-olive-900 dark:selection:bg-brass-500/30 dark:selection:text-brass-200">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-olive-900 text-white border-b border-olive-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-brass-500/20 border border-brass-400/50 flex items-center justify-center shrink-0">
+            <i data-lucide="compass" class="w-5 h-5 text-brass-300"></i>
+          </div>
+          <div class="truncate">
+            <div class="font-bold text-sm sm:text-base tracking-tight leading-tight flex items-center gap-2">
+              <span>La Bàn Sĩ Quan Trẻ</span>
+              <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-brass-500/20 text-brass-200 border border-brass-400/30">Z181 · TC CNQP</span>
+            </div>
+            <p id="headerProfileSub" class="text-[11px] text-olive-200 truncate">Thượng úy (2025) · Điện tử Sao Mai</p>
+          </div>
+        </div>
+
+        <!-- Desktop Tabs -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
+          <button type="button" data-tab="overview" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>Tổng quan
+          </button>
+          <button type="button" data-tab="life" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="heart-pulse" class="w-4 h-4"></i>Đời sống
+          </button>
+          <button type="button" data-tab="work" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="cpu" class="w-4 h-4"></i>Công việc Z181
+          </button>
+          <button type="button" data-tab="career" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="award" class="w-4 h-4"></i>Thăng tiến
+          </button>
+          <button type="button" data-tab="saving" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="piggy-bank" class="w-4 h-4"></i>Tiết kiệm
+          </button>
+          <button type="button" data-tab="invest" class="nav-btn whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>Đầu tư
+          </button>
+        </nav>
+
+        <!-- Utility Actions -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="privacyModeBtn" class="p-2 rounded-lg text-olive-100 hover:bg-olive-800 transition-colors" title="Ẩn / Hiện số tiền (Chế độ riêng tư)" aria-label="Chế độ riêng tư"><i data-lucide="eye" class="w-4 h-4"></i></button>
+          <button type="button" id="openProfileBtn" class="p-2 rounded-lg text-brass-300 hover:bg-olive-800 transition-colors" title="Hồ sơ Sĩ quan cá nhân" aria-label="Hồ sơ cá nhân"><i data-lucide="user-cog" class="w-4 h-4"></i></button>
+          <button type="button" id="openSearchBtn" class="p-2 rounded-lg text-olive-100 hover:bg-olive-800 transition-colors" title="Tìm kiếm nhanh" aria-label="Tìm kiếm nhanh">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="openPrintBtn" class="hidden sm:inline-flex p-2 rounded-lg text-olive-100 hover:bg-olive-800 transition-colors" title="Tổng kết &amp; In báo cáo" aria-label="Tổng kết và in báo cáo">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="darkModeBtn" class="p-2 rounded-lg text-olive-100 hover:bg-olive-800 transition-colors" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="exportDataBtn" class="hidden sm:inline-flex p-2 rounded-lg text-olive-100 hover:bg-olive-800 transition-colors" title="Xuất tệp sao lưu JSON" aria-label="Xuất sao lưu">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="importDataBtn" class="hidden sm:inline-flex p-2 rounded-lg text-olive-100 hover:bg-olive-800 transition-colors" title="Nhập tệp sao lưu JSON" aria-label="Nhập sao lưu">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+          </button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden">
+
+          <div id="headerRankBadge" class="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-olive-800 border border-olive-700 text-xs text-brass-200 font-medium whitespace-nowrap">
+            <span id="headerRankStars" class="tracking-widest text-brass-400">★★★</span>
+            <span id="headerRankName">Thượng úy</span>
+          </div>
+          <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-olive-100 hover:bg-olive-800 focus:outline-none" aria-label="Mở menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile single bottom nav active; top pill bar removed for iOS viewport clarity -->
+    </div>
+
+    <!-- Collapsible Mobile Drawer -->
+    <div id="mobileDrawer" class="hidden lg:hidden border-t border-olive-800 bg-olive-900 px-4 py-3 space-y-2.5 text-xs text-olive-200">
+      <div class="flex items-center justify-between gap-2">
+        <span id="mobileDrawerDept" class="truncate">Đơn vị: Nhà máy Z181 (Điện tử Sao Mai)</span>
+        <span id="mobileDrawerPromo" class="text-brass-300 font-semibold shrink-0">Phong hàm 2025</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-olive-800">
+        <div class="flex items-center gap-2">
+          <button type="button" id="mobilePrintBtn" class="px-2.5 py-1 rounded-lg bg-olive-800 hover:bg-olive-700 text-olive-100">In tổng kết</button>
+          <button type="button" id="mobileExportBtn" class="px-2.5 py-1 rounded-lg bg-olive-800 hover:bg-olive-700 text-olive-100">Xuất JSON</button>
+          <button type="button" id="mobileImportBtn" class="px-2.5 py-1 rounded-lg bg-olive-800 hover:bg-olive-700 text-olive-100">Nhập JSON</button>
+        </div>
+        <button type="button" id="resetAllBtn" class="text-red-300 hover:text-red-200 underline">Đặt lại dữ liệu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-8 space-y-6">
+
+    <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
+    <section id="tab-overview" class="tab-panel active space-y-6">
+      <!-- Smart Alerts Banner (v8) -->
+      <div id="smartAlertsBanner" class="hidden rounded-2xl p-3.5 bg-brass-50 dark:bg-brass-500/10 border border-brass-300 dark:border-brass-500/40 text-xs text-olive-900 dark:text-brass-200 space-y-1.5"></div>
+
+      <!-- Pillar 1 (v10): 4 Lối tắt Ghim 1 chạm & Chế độ Giai đoạn cuộc đời -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-4 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold text-olive-900 dark:text-white">
+            <i data-lucide="zap" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+            <span>Lối Tắt 1 Chạm (iPhone)</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="text-stone-500 dark:text-olive-300">Giai đoạn:</span>
+            <select id="lifeStageQuickSelect" class="px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-stone-50 dark:bg-olive-950/60 text-xs font-semibold text-olive-900 dark:text-brass-200">
+              <option value="single">Độc thân xây nền (25–27)</option>
+              <option value="prep">Chuẩn bị cưới &amp; mua nhà (27–30)</option>
+              <option value="family">Gia đình trẻ &amp; Quản lý (30–35)</option>
+            </select>
+          </div>
+        </div>
+        <div id="pinnedShortcutsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </div>
+      <!-- Hero Banner -->
+      <div class="relative rounded-2xl overflow-hidden bg-olive-900 text-white shadow-md border border-olive-800">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5 relative z-10">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brass-500/20 border border-brass-400/40 text-brass-200 text-xs font-semibold">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                Hồ sơ Sĩ quan trẻ · Nhà máy Z181 — TC CNQP
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                Bản Lĩnh Quân Nhân, Tư Duy Kỹ Thuật &amp; Tự Chủ Tài Chính Tuổi 25–30
+              </h1>
+              <p id="heroProfileDesc" class="text-sm sm:text-base text-olive-100 leading-relaxed max-w-2xl">
+                Hệ thống quản trị cá nhân thiết kế riêng cho <strong>Thượng úy</strong> (phong năm 2025) đang công tác tại <strong>Công ty TNHH MTV Điện tử Sao Mai (Z181)</strong> — kết hợp kỷ luật quân đội, công cụ chuyên môn công nghiệp quốc phòng và kế hoạch tài chính dài hạn.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" data-jump="career" class="px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 font-semibold text-sm transition-colors flex items-center gap-1.5">
+                <i data-lucide="award" class="w-4 h-4"></i>Xem lộ trình lên Đại úy
+              </button>
+              <button type="button" data-jump="saving" class="px-4 py-2 rounded-xl bg-olive-800 hover:bg-olive-700 text-white border border-olive-600 font-medium text-sm transition-colors flex items-center gap-1.5">
+                <i data-lucide="calculator" class="w-4 h-4"></i>Chia lương Thượng úy
+              </button>
+              <button type="button" data-jump="work" class="px-4 py-2 rounded-xl bg-olive-800/70 hover:bg-olive-700 text-olive-100 border border-olive-700 font-medium text-sm transition-colors flex items-center gap-1.5">
+                <i data-lucide="cpu" class="w-4 h-4"></i>Tình huống tại Z181
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 relative min-h-[200px] lg:min-h-full">
+            <img src="assets/hero.webp" loading="eager" decoding="async" alt="Phòng nghiên cứu kỹ thuật điện tử quang học hiện đại" class="w-full h-full object-cover max-w-full">
+            <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-olive-900 via-olive-900/40 to-transparent"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-stone-500 dark:text-olive-300 uppercase tracking-wider">
+            <span>Niên hạn Đại úy</span>
+            <i data-lucide="clock" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+          </div>
+          <div id="kpiPromoYear" class="text-2xl font-extrabold text-olive-900 dark:text-white">2028 <span class="text-sm font-medium text-stone-500 dark:text-olive-300">(28 tuổi)</span></div>
+          <div class="w-full bg-stone-100 dark:bg-olive-800 h-2 rounded-full overflow-hidden">
+            <div id="kpiPromoBar" class="bg-brass-500 h-full rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+          <p id="kpiPromoDesc" class="text-xs text-stone-500 dark:text-olive-300">Niên hạn 3 năm (2025 → 2028) theo Điều 17 Luật Sĩ quan.</p>
+        </div>
+
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-stone-500 dark:text-olive-300 uppercase tracking-wider">
+            <span>Thu nhập thực nhận</span>
+            <i data-lucide="wallet" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-olive-900 dark:text-white money-sensitive" id="kpiBaseSalary">16,22 tr</div>
+          <p class="text-xs text-stone-500 dark:text-olive-300" id="kpiNetSubtext">Hệ số 5,00 + thâm niên 5% (đã trừ 8% BHXH).</p>
+        </div>
+
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-stone-500 dark:text-olive-300 uppercase tracking-wider">
+            <span>Tiết kiệm mục tiêu/tháng</span>
+            <i data-lucide="piggy-bank" class="w-4 h-4 text-emerald-700 dark:text-emerald-400"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 money-sensitive" id="kpiMonthlySave">5,68 tr</div>
+          <p class="text-xs text-stone-500 dark:text-olive-300" id="kpiSaveRateText">Tương đương 35% thu nhập thực nhận.</p>
+        </div>
+
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-stone-500 dark:text-olive-300 uppercase tracking-wider">
+            <span>Sẵn sàng thăng tiến</span>
+            <i data-lucide="target" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-olive-900 dark:text-white" id="kpiCareerReadiness">25%</div>
+          <div class="w-full bg-stone-100 dark:bg-olive-800 h-2 rounded-full overflow-hidden">
+            <div id="kpiCareerBar" class="bg-olive-700 dark:bg-brass-500 h-full rounded-full transition-all duration-300" style="width: 25%"></div>
+          </div>
+          <p class="text-xs text-stone-500 dark:text-olive-300">Dựa trên tiến độ 4 trụ cột ở mục Thăng tiến.</p>
+        </div>
+      </div>
+
+      <!-- Daily Discipline + Strategic Focus -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-olive-700 dark:text-brass-400"></i>
+                Kỷ Luật Thói Quen Hằng Ngày &amp; Chuỗi Streak
+              </h2>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Tự thêm/xóa thói quen riêng và giữ chuỗi ngày hoàn thành liên tiếp.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="habitStreakBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brass-100 dark:bg-brass-500/20 text-brass-700 dark:text-brass-300">🔥 0 ngày liên tiếp</span>
+              <span id="habitProgressText" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-olive-100">0/6</span>
+              <button type="button" id="resetHabitsBtn" class="text-xs font-medium text-stone-500 dark:text-olive-300 hover:text-olive-800 dark:hover:text-white px-2 py-1 rounded-lg border border-stone-200 dark:border-olive-700 hover:bg-stone-50 dark:hover:bg-olive-800 transition-colors">Làm mới ngày</button>
+            </div>
+          </div>
+
+          <div class="w-full bg-stone-100 dark:bg-olive-800 h-2 rounded-full overflow-hidden">
+            <div id="habitProgressBar" class="bg-olive-700 dark:bg-brass-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <form id="addHabitForm" class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="newHabitInput" placeholder="Thêm thói quen mới (vd: Ôn 5 thẻ Flashcard tiếng Anh kỹ thuật)..." class="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <select id="newHabitTag" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-medium focus:outline-none">
+              <option value="Thể lực">Thể lực</option>
+              <option value="Chuyên môn">Chuyên môn</option>
+              <option value="Công việc">Công việc</option>
+              <option value="Tài chính">Tài chính</option>
+              <option value="Gia đình">Gia đình</option>
+              <option value="Kỷ luật">Kỷ luật</option>
+            </select>
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold transition-colors shrink-0">+ Thêm</button>
+          </form>
+
+          <div id="habitList" class="space-y-2"></div>
+
+          <div class="pt-3 border-t border-stone-100 dark:border-olive-800 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-stone-600 dark:text-olive-200">Lịch sử duy trì 30 ngày gần nhất</span>
+              <span class="text-[11px] text-stone-400 dark:text-olive-400">Nhạt: &lt;50% · Vừa: ≥50% · Đậm: ≥80%</span>
+            </div>
+            <div id="habitHeatmap" class="heatmap-grid"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h2 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+              Trọng Tâm Giai Đoạn 25–28 Tuổi
+            </h2>
+            <p class="text-sm text-stone-600 dark:text-olive-200 leading-relaxed">
+              Đây là <strong>"3 năm bản lề"</strong> trước khi xét thăng quân hàm Đại úy (2028). Tại <strong>Nhà máy Z181 (27 Hoàng Sâm, Hà Nội)</strong>, môi trường kết hợp cả kỷ luật quân đội lẫn công nghệ điện tử – quang điện tử lưỡng dụng tạo ra lợi thế hiếm có:
+            </p>
+            <ul class="space-y-2.5 text-sm text-stone-700 dark:text-olive-100">
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span><strong>Giờ hành chính (7:30–16:30) ổn định:</strong> Tận dụng 2 giờ buổi tối để học chuyên môn sâu (SMT, mạch cao tần, quang điện tử), ôn Flashcard Anh ngữ và rèn thể lực.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span><strong>Thu nhập đều &amp; ít biến động:</strong> Rất phù hợp ghi chép chi tiêu theo định mức và đầu tư DCA tự động hàng tháng để chống trượt giá lạm phát.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span><strong>Đòn bẩy sáng kiến:</strong> Lưu ý tưởng cải tiến vào <em>Nhật ký Sáng kiến</em> và dùng <em>Mẫu đề cương</em> có sẵn để hướng tới <em>Giải thưởng Sao Mai</em>.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-brass-50 dark:bg-brass-500/10 border border-brass-200 dark:border-brass-500/30 text-xs text-brass-700 dark:text-brass-200 flex items-start gap-2.5">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5 text-brass-600 dark:text-brass-400"></i>
+            <span>Dùng nút <strong>+ (Ghi nhanh)</strong> ở góc dưới phải để ghi khoản chi hoặc ý tưởng sáng kiến trong 5 giây từ bất kỳ màn hình nào.</span>
+          </div>
+        </div>
+      </div>
+      <!-- Weekly Review 5-Minute Card -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="notebook-pen" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+              Nhật Ký Tự Đánh Giá Cuối Tuần (Weekly Review 5 Phút)
+            </h2>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Mỗi tối Chủ nhật ghi 3 dòng cốt lõi để giữ nhịp kỷ luật và nhìn lại sự trưởng thành qua từng tuần.</p>
+          </div>
+          <span id="weeklyCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300">0 tuần đã lưu</span>
+        </div>
+        <form id="addWeeklyForm" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs">
+          <input type="text" id="wkWin" placeholder="1. Thành tựu / việc làm tốt nhất tuần này..." required class="md:col-span-4 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+          <input type="text" id="wkFix" placeholder="2. Điểm vướng / bài học cần rút kinh nghiệm..." class="md:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+          <input type="text" id="wkNext" placeholder="3. Mục tiêu số 1 của tuần tới..." required class="md:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+          <button type="submit" class="md:col-span-2 px-3 py-2 rounded-xl bg-olive-800 hover:bg-olive-700 text-white font-semibold">+ Lưu tuần</button>
+        </form>
+        <div id="weeklyList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Phase A (v9): Tổng kết Quý tự động (Quarterly Review) -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              Tổng Kết Quý Tự Động (<span id="qReviewLabel">Q4/2026</span>)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Tự động gom số liệu thực tế từ 6 phân hệ để đối chiếu tiến độ theo Bản đồ nhịp công tác 4 quý Z181.</p>
+          </div>
+          <button type="button" id="copyQuarterlyBtn" class="px-3 py-1.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold">Copy báo cáo Quý</button>
+        </div>
+        <div id="quarterlyReviewGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: KỸ NĂNG ĐỜI SỐNG & CHẾ ĐỘ SĨ QUAN ==================== -->
+    <section id="tab-life" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-olive-900 dark:text-white">Kỹ Năng Đời Sống &amp; Chế Độ Sĩ Quan Trẻ</h2>
+          <p class="text-sm text-stone-600 dark:text-olive-300 mt-1">Rèn luyện bản lĩnh đời thường, tự đánh giá 5 trụ cột và nắm chắc các chế độ, chính sách mới nhất của sĩ quan tại ngũ.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="lifeFilterBar">
+          <button type="button" data-filter="all" class="life-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Tất cả</button>
+          <button type="button" data-filter="health" class="life-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Thể lực</button>
+          <button type="button" data-filter="relation" class="life-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Gia đình &amp; Giao tiếp</button>
+          <button type="button" data-filter="time" class="life-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Thời gian &amp; Tâm lý</button>
+          <button type="button" data-filter="security" class="life-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition-colors">Kỷ luật mạng</button>
+        </div>
+      </div>
+
+      <!-- Radar Self-Assessment -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white">Tự Đánh Giá 5 Trụ Cột Tuổi 25–28</h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Kéo thanh trượt để chấm điểm bản thân (1–10), hệ thống sẽ chỉ ra điểm cần ưu tiên cải thiện ngay.</p>
+          </div>
+          <div class="space-y-3" id="radarSliders">
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Sức khỏe &amp; Thể lực</span><span id="val-physical" class="font-bold text-olive-800 dark:text-brass-300">7/10</span></div>
+              <input type="range" min="1" max="10" value="7" data-radar="physical" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Kỷ luật thời gian ngoài giờ</span><span id="val-discipline" class="font-bold text-olive-800 dark:text-brass-300">8/10</span></div>
+              <input type="range" min="1" max="10" value="8" data-radar="discipline" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Giao tiếp &amp; Quan hệ xã hội</span><span id="val-communication" class="font-bold text-olive-800 dark:text-brass-300">7/10</span></div>
+              <input type="range" min="1" max="10" value="7" data-radar="communication" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Chuyên môn kỹ thuật &amp; Ngoại ngữ</span><span id="val-tech" class="font-bold text-olive-800 dark:text-brass-300">8/10</span></div>
+              <input type="range" min="1" max="10" value="8" data-radar="tech" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium mb-1"><span>Quản trị tài chính cá nhân</span><span id="val-finance" class="font-bold text-olive-800 dark:text-brass-300">6/10</span></div>
+              <input type="range" min="1" max="10" value="6" data-radar="finance" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+          </div>
+          <div id="radarAdvice" class="p-3.5 rounded-xl bg-olive-50 dark:bg-olive-800/60 border border-olive-200 dark:border-olive-700 text-xs text-olive-900 dark:text-olive-100 leading-relaxed"></div>
+        </div>
+        <div class="lg:col-span-7">
+          <div class="relative h-72">
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Life Skill Cards Grid -->
+      <div id="lifeSkillsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- NEW: Cẩm Nang Chế Độ & Chính Sách Sĩ Quan Trẻ -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="book-open-check" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+            Cẩm Nang Chế Độ &amp; Chính Sách Sĩ Quan Trẻ (Cập Nhật 2025–2026)
+          </h3>
+          <p class="text-xs text-stone-500 dark:text-olive-300">Tổng hợp nhanh các quyền lợi và quy định thiết thực nhất giai đoạn tuổi 25–30.</p>
+          <div class="mt-2 inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brass-50 dark:bg-brass-500/10 border border-brass-200 dark:border-brass-500/30 text-[11px] text-brass-900 dark:text-brass-200">
+            <strong>Nguồn đối chiếu (Rà soát 12/2026):</strong> Các mốc chính sách là tài liệu tham khảo nhanh; khi thực hiện thủ tục, luôn đối chiếu văn bản hướng dẫn mới nhất tại Ban Chính trị &amp; Tài chính Nhà máy Z181.
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+            <div class="font-bold text-sm text-olive-900 dark:text-brass-300">1. Nghỉ phép hằng năm &amp; Phép đặc biệt (TT 56/2025/TT-BQP)</div>
+            <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Dưới 15 năm công tác được nghỉ <strong>20 ngày/năm</strong> (15–dưới 25 năm: 25 ngày; từ 25 năm: 30 ngày), không tính thời gian đi đường. Bản thân kết hôn hoặc gia đình có việc đột xuất được nghỉ phép đặc biệt <strong>tối đa 10 ngày/lần</strong>. Nghỉ lễ theo Bộ luật Lao động + Ngày thành lập QĐND VN <strong>22/12</strong>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+            <div class="font-bold text-sm text-olive-900 dark:text-brass-300">2. BHYT thân nhân quân nhân (TT 98/2025/TT-BQP)</div>
+            <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Thân nhân sĩ quan tại ngũ (bố mẹ, vợ/chồng, con) được <strong>ngân sách nhà nước đóng 100% BHYT</strong>. Theo quy định mới, thời hạn thẻ kéo dài tối đa tới <strong>60 tháng</strong> (thay vì 24 tháng), giúp giảm đáng kể chi phí y tế cho gia đình.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+            <div class="font-bold text-sm text-olive-900 dark:text-brass-300">3. Phụ cấp thâm niên &amp; BHXH bắt buộc</div>
+            <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Phục vụ thường trực đủ 5 năm hưởng <strong>5% phụ cấp thâm niên</strong>, từ năm thứ 6 mỗi năm cộng thêm 1% (TT 224/2017/TT-BQP). Sĩ quan đóng <strong>8% BHXH</strong> vào quỹ hưu trí – tử tuất (đơn vị đóng 17%, theo Luật BHXH 2024 &amp; TT 90/2025/TT-BQP).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+            <div class="font-bold text-sm text-olive-900 dark:text-brass-300">4. Nhà ở, học tập nâng cao &amp; Kỷ luật bảo mật</div>
+            <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Chủ động tìm hiểu tiêu chuẩn đăng ký <strong>nhà ở công vụ / nhà ở xã hội lực lượng vũ trang</strong> tại Hà Nội sớm. Khi học Thạc sĩ ngoài giờ, xuất cảnh du lịch hoặc kết hôn, thực hiện đúng quy trình báo cáo tổ chức, cơ quan bảo vệ an ninh đơn vị.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Item 3: Cẩm Nang Đời Sống Tuổi 26-30 (Tiền hôn nhân, Sức khỏe nghề nghiệp & Burnout Check) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="heart-handshake" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+                5 Thỏa Thuận Tài Chính Tiền Hôn Nhân (Tuổi 26–30)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Thống nhất rõ với người yêu/vợ trước khi kết hôn giúp giảm 80% mâu thuẫn tài chính sau cưới.</p>
+            </div>
+            <span id="premaritalBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300">0/5 đã thống nhất</span>
+          </div>
+          <div id="premaritalList" class="space-y-2 text-xs"></div>
+
+          <div class="pt-3 border-t border-stone-100 dark:border-olive-800 space-y-2">
+            <h4 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="eye" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+              Phác Đồ Sức Khỏe Nghề Nghiệp Kỹ Sư Điện Tử – Quang Học
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+                <div class="font-bold text-olive-900 dark:text-brass-300">Bảo vệ thị lực (20-20-20)</div>
+                <p class="text-stone-600 dark:text-olive-300 mt-1 leading-relaxed">Mỗi 20 phút nhìn kính hiển vi/mạch SMT/màn hình, nhìn xa 6m trong 20 giây; nhỏ nước mắt nhân tạo khi khô mắt.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+                <div class="font-bold text-olive-900 dark:text-brass-300">Cột sống cổ &amp; thắt lưng</div>
+                <p class="text-stone-600 dark:text-olive-300 mt-1 leading-relaxed">Đứng dậy giãn cơ cổ–vai 3 phút mỗi 90 phút; ưu tiên bơi lội, xà đơn hoặc chạy bộ sau 16:30.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+                <div class="font-bold text-olive-900 dark:text-brass-300">An toàn khói hàn &amp; dung môi</div>
+                <p class="text-stone-600 dark:text-olive-300 mt-1 leading-relaxed">Bật quạt hút khói thiếc khi sửa mạch, đeo găng tay khi tiếp xúc dung môi rửa mạch/hóa chất quang học.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="activity" class="w-5 h-5 text-red-500"></i>
+                Tự Kiểm Tra Dấu Hiệu Quá Tải (Burnout)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Đánh dấu những biểu hiện bạn gặp trong 2 tuần qua (đặc biệt khi vừa chạy tiến độ vừa học thêm).</p>
+            </div>
+            <div id="burnoutList" class="space-y-2 text-xs"></div>
+          </div>
+          <div id="burnoutVerdict" class="p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Phase 1 (v8): Fitness Grader & Leave/BHYT Calculator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Trình chấm điểm Thể lực Sĩ quan (25-30 tuổi) -->
+        <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="dumbbell" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Trình Chấm Điểm Thể Lực Sĩ Quan (Nam 25–30 Tuổi)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Nhập thành tích kiểm tra định kỳ để xếp loại Giỏi / Khá / Đạt và theo dõi tiến bộ.</p>
+            </div>
+            <span id="fitOverallBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300">Chưa chấm</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label for="fitRun100" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Chạy 100m (giây)</label>
+              <input type="number" id="fitRun100" step="0.1" min="10" max="25" value="14.2" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+            <div>
+              <label for="fitRun3000" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Chạy 3.000m (phút, vd 14.5)</label>
+              <input type="number" id="fitRun3000" step="0.1" min="9" max="25" value="14.5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+            <div>
+              <label for="fitPullups" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Co tay xà đơn (lần)</label>
+              <input type="number" id="fitPullups" step="1" min="0" max="50" value="12" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+            <div>
+              <label for="fitSwim100" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Bơi 100m tự do (giây)</label>
+              <input type="number" id="fitSwim100" step="1" min="50" max="300" value="145" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+          </div>
+          <div id="fitBreakdown" class="grid grid-cols-2 gap-2 text-xs"></div>
+          <div id="fitPlanContainer" class="pt-2"></div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" id="saveFitnessLogBtn" class="px-3.5 py-2 rounded-xl bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold">+ Lưu kỳ kiểm tra</button>
+            <span id="fitLogCount" class="text-[11px] text-stone-500 dark:text-olive-300">0 kỳ đã lưu</span>
+          </div>
+          <div id="fitHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Bộ tính ngày phép & Thủ tục Quân nhân (TT 56/2025 & TT 98/2025) -->
+        <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+              Bộ Tính Ngày Phép &amp; Thủ Tục Quân Nhân (TT 56/2025)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Tính nhanh tổng ngày phép năm + ngày đi đường theo cự ly và kiểm tra hồ sơ BHYT thân nhân.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div>
+              <label for="leaveYears" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Thâm niên công tác</label>
+              <select id="leaveYears" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold">
+                <option value="20">Dưới 15 năm (20 ngày)</option>
+                <option value="25">15 – dưới 25 năm (25 ngày)</option>
+                <option value="30">Từ 25 năm trở lên (30 ngày)</option>
+              </select>
+            </div>
+            <div>
+              <label for="leaveDist" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Khoảng cách về quê</label>
+              <select id="leaveDist" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold">
+                <option value="0">Dưới 300 km (+0 ngày)</option>
+                <option value="5">300 – dưới 500 km (+5 ngày)</option>
+                <option value="10">Từ 500 km / vùng sâu (+10 ngày)</option>
+              </select>
+            </div>
+            <div>
+              <label for="leaveSpecial" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Phép đặc biệt (nếu có)</label>
+              <select id="leaveSpecial" class="w-full px-2.5 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold">
+                <option value="0">Không có (0 ngày)</option>
+                <option value="10">Kết hôn / Việc hiếu (tối đa 10 ngày)</option>
+              </select>
+            </div>
+          </div>
+          <div id="leaveCalcResult" class="p-3.5 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1"></div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-olive-900 dark:text-brass-300">Checklist Thủ tục BHYT Thân nhân 100% Ngân sách (TT 98/2025/TT-BQP):</div>
+            <div id="bhytChecklist" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase C (v9): Cẩm nang Chăm sóc & Dự phòng Y tế cho Cha mẹ lớn tuổi -->
+      <div data-v10-accordion="elder" data-open-stages="prep,family" class="v10-acc-card bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="heart-handshake" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+              Cẩm Nang Chăm Sóc &amp; Dự Phòng Y Tế Cho Cha Mẹ Lớn Tuổi
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Tận dụng tối đa BHYT thân nhân quân nhân (TT 98/2025/TT-BQP) kết hợp quỹ y tế dự phòng riêng cho gia đình.</p>
+          </div>
+          <span id="elderCareBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">0/5</span>
+        </div>
+        <div id="elderCareList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+        <div id="elderReferralGuide"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: KỸ NĂNG CÔNG VIỆC Z181 (WITH SUB-TABS) ==================== -->
+    <section id="tab-work" class="tab-panel space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-olive-900 dark:text-white">Kỹ Năng Công Việc — Nhà Máy Z181 (TC CNQP)</h2>
+          <p class="text-sm text-stone-600 dark:text-olive-300 mt-1">Chia thành 4 ngăn gọn để tra cứu nhanh: Khung kỹ năng &amp; Tình huống, Nhật ký Sáng kiến, Mẫu biểu dùng ngay và Flashcard Anh ngữ.</p>
+        </div>
+      </div>
+
+      <!-- Sub-tabs for Work -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-stone-200 dark:border-olive-800" id="workSubTabBar">
+        <button type="button" data-work-sub="skills" class="work-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Khung kỹ năng &amp; 12 Tình huống</button>
+        <button type="button" data-work-sub="innovations" class="work-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Nhật ký Sáng kiến</button>
+        <button type="button" data-work-sub="templates" class="work-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Mẫu biểu dùng ngay</button>
+        <button type="button" data-work-sub="flashcards" class="work-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Flashcard Anh ngữ kỹ thuật</button>
+        <button type="button" data-work-sub="manage" class="work-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Quản lý &amp; Phản biện Sao Mai</button>
+        <button type="button" data-work-sub="field" class="work-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Tra cứu xưởng (SMD/PCB/RF)</button>
+      </div>
+
+      <!-- Work Sub-panel 1: Skills & Scenarios -->
+      <div id="work-sub-skills" class="sub-panel active space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 flex items-center justify-center"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+              <h3 class="font-bold text-olive-900 dark:text-white">1. Báo cáo cấp trên chuẩn BLUF</h3>
+            </div>
+            <p class="text-sm text-stone-600 dark:text-olive-200 leading-relaxed">Chỉ huy và lãnh đạo nhà máy cần thông tin rõ, nhanh, chính xác. Khi báo cáo sự cố kỹ thuật hoặc tiến độ sản xuất, luôn đi theo 3 bước:</p>
+            <ul class="text-xs text-stone-700 dark:text-olive-200 space-y-1.5 bg-stone-50 dark:bg-olive-950/50 p-3.5 rounded-xl border border-stone-100 dark:border-olive-800">
+              <li><strong>• Kết luận trước (Bottom Line):</strong> Lô mạch/thiết bị đang đạt hay trễ tiến độ bao nhiêu ngày.</li>
+              <li><strong>• Nguyên nhân gốc (5 Whys):</strong> Do linh kiện đầu vào, thông số máy SMT hay quy trình kiểm định QA/QC.</li>
+              <li><strong>• Đề xuất 2 phương án:</strong> Kèm chi phí/thời gian từng phương án để chỉ huy chốt ngay, không chỉ mang "vấn đề" lên báo cáo.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-brass-100 dark:bg-brass-500/20 text-brass-700 dark:text-brass-300 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></div>
+              <h3 class="font-bold text-olive-900 dark:text-white">2. Phối hợp QNCN &amp; Công nhân quốc phòng</h3>
+            </div>
+            <p class="text-sm text-stone-600 dark:text-olive-200 leading-relaxed">Sĩ quan trẻ mới 25–26 tuổi thường mạnh về lý thuyết, thiết kế nhưng thợ lành nghề ở phân xưởng mạnh về kinh nghiệm thực chiến.</p>
+            <ul class="text-xs text-stone-700 dark:text-olive-200 space-y-1.5 bg-stone-50 dark:bg-olive-950/50 p-3.5 rounded-xl border border-stone-100 dark:border-olive-800">
+              <li><strong>• Tôn trọng &amp; hỏi ý kiến trước khi sửa:</strong> "Bác/anh thấy thao tác ở công đoạn hàn dán này có điểm nào dễ lỗi nhất?"</li>
+              <li><strong>• Kỷ luật công bằng, rõ ràng:</strong> Không xuề xòa chất lượng khí tài, nhưng khen thưởng công khai và góp ý riêng tư.</li>
+              <li><strong>• Xắn tay xuống xưởng:</strong> Có mặt cùng anh em khi chạy thử dây chuyền mới giúp xây uy tín nhanh hơn mọi bài phát biểu.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center justify-center"><i data-lucide="wrench" class="w-4 h-4"></i></div>
+              <h3 class="font-bold text-olive-900 dark:text-white">3. Tư duy công nghệ lưỡng dụng (Quốc phòng &amp; Kinh tế)</h3>
+            </div>
+            <p class="text-sm text-stone-600 dark:text-olive-200 leading-relaxed">Z181 sản xuất cả khí tài quân sự (EOP 2+, kính ngắm, ngòi điện tử, thiết bị chế áp UAV) và sản phẩm dân dụng/công nghiệp.</p>
+            <ul class="text-xs text-stone-700 dark:text-olive-200 space-y-1.5 bg-stone-50 dark:bg-olive-950/50 p-3.5 rounded-xl border border-stone-100 dark:border-olive-800">
+              <li><strong>• Hàng quốc phòng:</strong> Đặt độ tin cậy, độ bền môi trường và tính bảo mật lên tuyệt đối.</li>
+              <li><strong>• Hàng kinh tế:</strong> Hiểu thêm về tối ưu giá thành (BOM), tỷ lệ nội địa hóa, thời gian giao hàng và chuẩn công nghiệp.</li>
+              <li><strong>• Ghi chép sổ tay kỹ thuật:</strong> Lưu lại mọi lỗi thường gặp và cách khắc phục — đây là mỏ vàng để viết sáng kiến cải tiến.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300 flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4"></i></div>
+              <h3 class="font-bold text-olive-900 dark:text-white">4. Bảo mật &amp; An toàn lao động tuyệt đối</h3>
+            </div>
+            <p class="text-sm text-stone-600 dark:text-olive-200 leading-relaxed">Một sai sót về bảo mật tài liệu kỹ thuật hoặc an toàn tĩnh điện/hóa chất có thể ảnh hưởng cả sự nghiệp sĩ quan.</p>
+            <ul class="text-xs text-stone-700 dark:text-olive-200 space-y-1.5 bg-stone-50 dark:bg-olive-950/50 p-3.5 rounded-xl border border-stone-100 dark:border-olive-800">
+              <li><strong>• Tách bạch thiết bị:</strong> Tuyệt đối không chép bản vẽ, datasheet nội bộ qua USB cá nhân hay công cụ đám mây/AI công cộng.</li>
+              <li><strong>• Chuẩn ESD &amp; 5S:</strong> Tuân thủ nghiêm chống tĩnh điện khi tiếp xúc linh kiện bán dẫn, mạch cao tần nhiều lớp.</li>
+              <li><strong>• Văn hóa không giấu lỗi:</strong> Phát hiện sai lệch thông số sớm luôn rẻ hơn gấp 100 lần so với để lọt sang nghiệm thu.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="message-square-code" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+                Thực Hành Xử Lý 20 Tình Huống Z181 (14 Nền Tảng &amp; 6 Vùng Xám Quản Lý)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Chọn phương án bạn sẽ làm để xem phân tích ưu/nhược điểm dưới góc nhìn quản lý quân đội &amp; kỹ thuật.</p>
+            </div>
+            <span id="scenarioScoreBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-olive-100">Đã xử lý: 0/6 tình huống</span>
+          </div>
+          <div id="scenarioFilterBar" class="flex flex-wrap gap-1.5"></div>
+        <div id="scenarioContainer" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Work Sub-panel 2: Innovations -->
+      <div id="work-sub-innovations" class="sub-panel space-y-5">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="lightbulb" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+                Nhật Ký Sáng Kiến &amp; Thành Tích Z181 (Giải Thưởng Sao Mai)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Ghi chép ý tưởng cải tiến kỹ thuật và số liệu trước–sau để tổng hợp hồ sơ thi đua cuối năm.</p>
+              <p class="text-[11px] text-amber-700 dark:text-amber-300 mt-1 flex items-center gap-1"><i data-lucide="shield-alert" class="w-3.5 h-3.5 shrink-0"></i><span>Lưu ý bảo mật (OPSEC): Chỉ ghi tóm tắt ý tưởng/phương pháp chung, tuyệt đối không nhập thông số kỹ thuật mật quốc phòng.</span></p>
+            </div>
+            <span id="innovationCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-brass-100 dark:bg-brass-500/20 text-brass-700 dark:text-brass-300">0 sáng kiến</span>
+          </div>
+
+          <form id="addInnovationForm" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 p-4 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+            <input type="text" id="innoTitle" placeholder="Tên sáng kiến / cải tiến (vd: Đồ gá kiểm nhanh mạch SMT...)" required class="md:col-span-4 px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <select id="innoArea" class="md:col-span-2 px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs font-medium">
+              <option value="SMT / Mạch in">SMT / Mạch in</option>
+              <option value="Quang điện tử">Quang điện tử</option>
+              <option value="QA / QC">QA / QC</option>
+              <option value="Quản lý / 5S">Quản lý / 5S</option>
+            </select>
+            <input type="text" id="innoImpact" placeholder="Hiệu quả định lượng (vd: Giảm 20% thời gian test)" class="md:col-span-4 px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <button type="submit" class="md:col-span-2 px-3 py-2 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold transition-colors">+ Lưu sáng kiến</button>
+          </form>
+
+          <div id="innovationList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+        <!-- Item 2: Innovation ROI Calculator -->
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="calculator" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Máy Tính Giá Trị Làm Lợi &amp; ROI Sáng Kiến (Hồ Sơ Giải Thưởng Sao Mai)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Định lượng hiệu quả kinh tế – kỹ thuật thành con số thuyết phục Hội đồng Khoa học.</p>
+            </div>
+            <button type="button" id="pushRoiToInnoBtn" class="px-3.5 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold transition-colors">Chép số liệu vào Nhật ký ↑</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div>
+              <label for="roiCost" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Chi phí làm đồ gá/cải tiến (tr đ)</label>
+              <input type="number" id="roiCost" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="roiHours" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Giờ công tiết kiệm / lô</label>
+              <input type="number" id="roiHours" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="roiHourlyRate" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Đơn giá giờ công (nghìn đ)</label>
+              <input type="number" id="roiHourlyRate" min="10" step="10" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="roiScrap" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Giảm phế phẩm/rework mỗi lô (tr)</label>
+              <input type="number" id="roiScrap" min="0" step="0.5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="roiBatches" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Số lô sản xuất / năm</label>
+              <input type="number" id="roiBatches" min="1" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+          </div>
+          <div id="roiOutputGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Work Sub-panel 3: NEW Ready-to-Use Templates -->
+      <div id="work-sub-templates" class="sub-panel space-y-5">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="clipboard-copy" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+                Bộ Mẫu Biểu Dùng Ngay (Copy 1 Chạm)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Điền nhanh vài ý chính để sinh văn bản chuẩn tác phong quân đội &amp; kỹ thuật, bấm Copy dán ngay vào báo cáo.</p>
+            </div>
+            <div class="flex flex-wrap rounded-xl bg-stone-100 dark:bg-olive-950 p-1 gap-1" id="templateTypeBtns">
+              <button type="button" data-tpl="bluf" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">Báo cáo BLUF</button>
+              <button type="button" data-tpl="saomai" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">Đề cương Sao Mai</button>
+              <button type="button" data-tpl="review" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">Tự kiểm điểm</button>
+              <button type="button" data-tpl="capa8d" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">8D / CAPA</button>
+              <button type="button" data-tpl="shift" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">Bàn giao ca</button>
+              <button type="button" data-tpl="calib" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">Hiệu chuẩn / Vật tư</button>
+              <button type="button" data-tpl="ttst" class="tpl-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold">TTST Toàn quân</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 space-y-3">
+              <div>
+                <label id="lblTplSubject" for="tplSubject" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Chủ đề / Tên đề tài hoặc lô hàng</label>
+                <input type="text" id="tplSubject" value="" placeholder="Lô mạch nguồn SMT-04" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs sm:text-sm">
+              </div>
+              <div>
+                <label id="lblTplFact" for="tplFact" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Hiện trạng / Số liệu chính</label>
+                <textarea id="tplFact" rows="2" placeholder="Nhập hiện trạng / số liệu cụ thể..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs sm:text-sm"></textarea>
+              </div>
+              <div>
+                <label id="lblTplProposal" for="tplProposal" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Giải pháp đề xuất / Kết quả dự kiến</label>
+                <textarea id="tplProposal" rows="2" placeholder="Nhập phương án xử lý / giải pháp..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs sm:text-sm"></textarea>
+              </div>
+              <div>
+                <label id="lblTplExtra1" for="tplExtra1" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Thông tin bổ sung 1 (D3 / ROI / Dự toán)</label>
+                <input type="text" id="tplExtra1" value="" placeholder="Để trống để dùng mẫu gợi ý chuẩn..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs sm:text-sm">
+              </div>
+              <div>
+                <label id="lblTplExtra2" for="tplExtra2" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Thông tin bổ sung 2 (D4 / Phối hợp / Nhân rộng)</label>
+                <input type="text" id="tplExtra2" value="" placeholder="Để trống để dùng mẫu gợi ý chuẩn..." class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs sm:text-sm">
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 flex flex-col space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-olive-900 dark:text-brass-300 uppercase tracking-wider">Bản xem trước chuẩn văn phong</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="resetTplDraftBtn" class="px-2.5 py-1.5 rounded-lg bg-stone-200 dark:bg-olive-800 hover:bg-stone-300 dark:hover:bg-olive-700 text-stone-700 dark:text-olive-200 text-xs font-semibold transition-colors" title="Xóa nháp để hiện mẫu gợi ý chuẩn">↺ Mẫu chuẩn</button>
+                  <button type="button" id="copyTemplateBtn" class="px-3.5 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>Copy 1 chạm
+                  </button>
+                </div>
+              </div>
+              <pre id="templatePreview" class="flex-1 p-4 rounded-xl bg-stone-50 dark:bg-olive-950/80 border border-stone-200 dark:border-olive-800 text-xs sm:text-sm text-stone-800 dark:text-olive-100 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+        <!-- Phase 1: 5 Whys Root Cause Builder -->
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="git-branch" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Công Cụ Phân Tích Nguyên Nhân Gốc (5 Whys) → Đẩy Sang Báo Cáo BLUF
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Điền sự cố và đào sâu từng lớp "Tại sao?" để tìm nguyên nhân gốc thay vì xử lý triệu chứng.</p>
+            </div>
+            <button type="button" id="push5WhysBtn" class="px-3.5 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold transition-colors">Đẩy sang Mẫu BLUF ↑</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="why0" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Sự cố / Lỗi phát sinh</label>
+              <input type="text" id="why0" value="Mạch SMT bị cầu thiếc chân IC" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            </div>
+            <div>
+              <label for="why1" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tại sao 1?</label>
+              <input type="text" id="why1" value="Lượng kem hàn in lên pad quá dày" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            </div>
+            <div>
+              <label for="why2" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tại sao 2?</label>
+              <input type="text" id="why2" value="Lưỡi gạt máy in kem hàn bị mòn không đều" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            </div>
+            <div>
+              <label for="why3" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tại sao 3?</label>
+              <input type="text" id="why3" value="Chưa kiểm tra độ phẳng lưỡi gạt trước ca" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            </div>
+            <div>
+              <label for="why4" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tại sao 4?</label>
+              <input type="text" id="why4" value="Checklist đầu ca chưa có hạng mục kiểm tra lưỡi gạt" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            </div>
+            <div>
+              <label for="why5" class="block font-semibold text-emerald-700 dark:text-emerald-300 mb-1">Nguyên nhân gốc (Tại sao 5) &amp; Khắc phục</label>
+              <input type="text" id="why5" value="Bổ sung chuẩn kiểm tra lưỡi gạt &amp; chu kỳ thay định kỳ vào SOP đầu ca" class="w-full px-3 py-2 rounded-xl border border-emerald-400 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/40 font-medium">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work Sub-panel 4: NEW Technical English Flashcards -->
+      <div id="work-sub-flashcards" class="sub-panel space-y-5">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="languages" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+                Flashcard Tiếng Anh Kỹ Thuật Z181 (5 Phút/Ngày)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">80+ thuật ngữ cốt lõi chuẩn hóa (SMT, Quang điện tử, IPC/MIL, Mạch nguồn/RF/Nhúng, Datasheet &amp; Quản lý sản xuất) tích hợp lặp lại ngắt quãng (SRS).</p>
+            </div>
+            <span id="fcProgressBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">Đã thuộc: 0/40</span>
+          </div>
+          <!-- Phase 1: Filter, Unknown-only & Custom Flashcard Form -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="fcCatFilter" class="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-medium">
+                <option value="all">Tất cả lĩnh vực</option>
+                <option value="SMT / Mạch in">SMT / Mạch in</option>
+                <option value="Quang điện tử">Quang điện tử</option>
+                <option value="Tiêu chuẩn IPC / MIL">Tiêu chuẩn IPC / MIL</option>
+                <option value="QA / QC &amp; ESD">QA / QC &amp; ESD</option>
+                <option value="Mạch nguồn / RF / Nhúng">Mạch nguồn / RF / Nhúng</option>
+                <option value="Quản lý sản xuất">Quản lý sản xuất</option>
+                <option value="Tự động hóa & Số hóa">Tự động hóa &amp; Số hóa</option>
+                <option value="Tự thêm">Thuật ngữ tự thêm</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-700 dark:text-olive-200 cursor-pointer">
+                <input type="checkbox" id="fcOnlyUnknown" class="w-3.5 h-3.5 rounded text-olive-800">
+                <span>Chỉ ôn thẻ đến hạn / chưa thuộc (<span id="fcDueCount">0</span>)</span>
+              </label>
+            </div>
+            <button type="button" id="toggleAddFcBtn" class="px-3 py-1.5 rounded-xl bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 text-xs font-semibold">+ Tự thêm thuật ngữ</button>
+          </div>
+          <form id="addFcForm" class="hidden grid-cols-1 sm:grid-cols-12 gap-2 p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+            <input type="text" id="newFcTerm" placeholder="Thuật ngữ tiếng Anh (vd: Conformal Coating)" required class="sm:col-span-4 px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs">
+            <input type="text" id="newFcMeaning" placeholder="Nghĩa tiếng Việt (vd: Lớp phủ bảo vệ bo mạch)" required class="sm:col-span-3 px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs">
+            <input type="text" id="newFcCtx" placeholder="Ngữ cảnh / Ứng dụng tại Z181" class="sm:col-span-3 px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs">
+            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold">Lưu thẻ</button>
+          </form>
+
+          <div class="max-w-2xl mx-auto space-y-4">
+            <button type="button" id="flashcardBox" class="w-full min-h-[210px] p-6 rounded-2xl bg-olive-900 text-white border-2 border-brass-500/50 shadow-md text-left flex flex-col justify-between transition-all hover:border-brass-400">
+              <div class="flex items-center justify-between w-full text-xs text-brass-300 font-semibold">
+                <span id="fcCategory">SMT / Điện tử</span>
+                <span id="fcCounter">Thẻ 1 / 18</span>
+              </div>
+              <div class="py-4 text-center space-y-2">
+                <div id="fcMainText" class="text-xl sm:text-2xl font-extrabold tracking-tight"></div>
+                <div id="fcSubText" class="text-xs sm:text-sm text-olive-200 leading-relaxed"></div>
+              </div>
+              <div class="flex items-center justify-between w-full text-[11px] text-olive-300">
+                <span id="fcFlipHint">Bấm vào thẻ để xem nghĩa tiếng Việt</span>
+                <span id="fcKnownTag" class="font-bold text-emerald-300"></span>
+              </div>
+            </button>
+
+            <div id="fcSrsBar" class="grid grid-cols-3 gap-2">
+              <button type="button" data-srs="again" class="fc-srs-btn py-2 px-2 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold hover:bg-red-100">Chưa nhớ<span class="block text-[10px] font-normal opacity-80">Ôn lại ngay</span></button>
+              <button type="button" data-srs="good" class="fc-srs-btn py-2 px-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-semibold hover:bg-amber-100">Nhớ mơ hồ<span class="block text-[10px] font-normal opacity-80">+1 ngày</span></button>
+              <button type="button" data-srs="easy" class="fc-srs-btn py-2 px-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100">Thuộc kỹ<span class="block text-[10px] font-normal opacity-80" id="fcEasyHint">+3 ngày</span></button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" id="fcPrevBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-olive-800 hover:bg-stone-200 dark:hover:bg-olive-700 text-xs font-semibold">← Thẻ trước</button>
+                <button type="button" id="fcNextBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-olive-800 hover:bg-stone-200 dark:hover:bg-olive-700 text-xs font-semibold">Thẻ sau →</button>
+                <button type="button" id="fcShuffleBtn" class="px-3 py-2 rounded-xl border border-stone-200 dark:border-olive-700 text-xs font-medium hover:bg-stone-50 dark:hover:bg-olive-800">Ngẫu nhiên</button>
+              </div>
+              <button type="button" id="fcMarkKnownBtn" class="px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold transition-colors">✓ Đánh dấu đã thuộc</button>
+            </div>
+          </div>
+        </div>
+      
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="languages" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              12 Mẫu Câu Tiếng Anh Đọc Datasheet &amp; Viết Báo Cáo Lỗi Kỹ Thuật
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Cấu trúc câu thực chiến dùng ngay khi đọc tài liệu hãng, lập báo cáo 8D hoặc yêu cầu CO/CQ nhà cung cấp.</p>
+          </div>
+          <div id="datasheetPhraseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Work Sub-panel 5: Phase 2 Management & Sao Mai Defense -->
+      <div id="work-sub-manage" class="sub-panel space-y-6">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="briefcase" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+              Chuyển Dịch Tư Duy: Từ Kỹ Sư Trực Tiếp → Cán Bộ Quản Lý Cơ Sở (Chuẩn Bị Quy Hoạch 2027–2028)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">4 năng lực quản lý cốt lõi để đảm nhiệm tốt vai trò Tổ trưởng, Phó quản đốc hoặc Phó phòng kỹ thuật tại Z181.</p>
+          </div>
+          <div id="leadershipPlaybookGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="award" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+              15 Câu Hỏi Phản Biện Hội Đồng Khoa Học (Phân Tầng + Kịch Bản 45s)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Bấm vào từng câu hỏi để xem khung trả lời sắc bén bằng dữ liệu thực tế.</p>
+          </div>
+          <!-- Pillar 2 (v10): Đồng hồ luyện thuyết trình bảo vệ Hội đồng Sao Mai / TTST (10 phút) -->
+          <div class="p-4 rounded-xl bg-olive-900 text-white border border-olive-700 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-brass-300 uppercase tracking-wider">Đồng Hồ Luyện Bảo Vệ Hội Đồng (10 Phút)</div>
+                <div id="defTimerPhase" class="text-xs text-olive-200 mt-0.5">Sẵn sàng: 1p Mở đầu · 4p Giải pháp lõi · 3p Kết quả/ROI · 2p Hỏi đáp</div>
+              </div>
+              <div id="defTimerDisplay" class="text-2xl font-extrabold font-mono text-brass-300 tracking-wider">10:00</div>
+            </div>
+            <div class="w-full bg-olive-800 h-2 rounded-full overflow-hidden">
+              <div id="defTimerBar" class="bg-brass-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" id="defTimerStartBtn" class="px-3.5 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-olive-900 font-bold">▶ Bắt đầu / Tiếp tục</button>
+              <button type="button" id="defTimerPauseBtn" class="px-3 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 text-white font-semibold border border-olive-600">⏸ Tạm dừng</button>
+              <button type="button" id="defTimerResetBtn" class="px-3 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 text-olive-200 font-medium border border-olive-700">↺ Đặt lại 10:00</button>
+            </div>
+          </div>
+          <div id="defenseFilterBar" class="flex flex-wrap gap-1.5"></div>
+          <div id="defenseQaList" class="space-y-2.5"></div>
+          <div class="pt-4 border-t border-stone-200 dark:border-olive-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-olive-900 dark:text-white">Thang Tự Chấm Điểm Hồ Sơ Sáng Kiến Sao Mai / TTST (100 Điểm)</h4>
+                <p class="text-[11px] text-stone-500 dark:text-olive-300">Kéo thanh điểm 5 tiêu chí để tự phát hiện lỗ hổng hồ sơ trước khi bảo vệ trước Hội đồng.</p>
+              </div>
+              <span id="innoRubricScoreBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300">76/100 điểm</span>
+            </div>
+            <div id="innoRubricBox"></div>
+          </div>
+        </div>
+
+        <!-- Phase 3 (v8): Thư viện Tri thức Rút gọn (Micro-learning 3 phút) -->
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="book-open-check" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Giáo Trình Bỏ Túi Kỹ Sư Z181 (18 Chuyên Đề Chiều Sâu &amp; Quiz Làm Chủ)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Tóm tắt cốt lõi các phương pháp kỹ thuật, lãnh đạo tuyến đầu &amp; tài chính gắn trực tiếp với hành động tại Z181.</p>
+            </div>
+            <span id="microReadBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300">0/6 đã áp dụng</span>
+          </div>
+          <div id="microFilterBar" class="flex flex-wrap gap-1.5"></div>
+          <div id="microLibraryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Work Sub-panel 6 (v9 Phase B): Pocket Engineering Tools (100% Offline) -->
+      <div id="work-sub-field" class="sub-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Tool 1: SMD Resistor Decoder -->
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              1. Giải Mã Điện Trở Dán SMD
+            </h3>
+            <p class="text-[11px] text-stone-500 dark:text-olive-300">Hỗ trợ mã 3 số (472), 4 số (4992), ký tự R (4R7) và chuẩn EIA-96 1% (01C, 68X).</p>
+            <input type="text" id="smdCodeInput" value="472" placeholder="Nhập mã SMD (vd: 472, 4R7, 01C)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-bold uppercase tracking-wider">
+            <div id="smdResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs font-semibold text-olive-900 dark:text-brass-200"></div>
+          </div>
+
+          <!-- Tool 2: IPC-2221 PCB Trace Width -->
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="ruler" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+              2. Độ Rộng Đường Mạch PCB (IPC-2221)
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label for="pcbCurrent" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Dòng tải I (A)</label>
+                <input type="number" id="pcbCurrent" value="2" min="0.1" step="0.1" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              </div>
+              <div>
+                <label for="pcbTempRise" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Tăng nhiệt ΔT (°C)</label>
+                <input type="number" id="pcbTempRise" value="10" min="1" max="100" step="1" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              </div>
+              <div>
+                <label for="pcbCopperOz" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Độ dày đồng</label>
+                <select id="pcbCopperOz" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+                  <option value="1" selected>1 oz (35 µm)</option>
+                  <option value="2">2 oz (70 µm)</option>
+                  <option value="0.5">0.5 oz (17.5 µm)</option>
+                </select>
+              </div>
+              <div>
+                <label for="pcbLayer" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Vị trí lớp</label>
+                <select id="pcbLayer" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+                  <option value="ext" selected>Lớp ngoài</option>
+                  <option value="int">Lớp trong</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label for="pcbLength" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Chiều dài đường mạch (mm — tính sụt áp &amp; tỏa nhiệt)</label>
+                <input type="number" id="pcbLength" value="50" min="1" max="1000" step="5" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              </div>
+            </div>
+            <div id="pcbResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs"></div>
+          </div>
+
+          <!-- Tool 3: RF / Optical dBm Converter -->
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="radio" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+              3. Quy Đổi RF &amp; Quang (dBm ↔ mW ↔ V)
+            </h3>
+            <p class="text-[11px] text-stone-500 dark:text-olive-300">Nhập công suất theo dBm (chuẩn tải 50 Ω) để đổi nhanh sang mW, Watt và Vrms.</p>
+            <div>
+              <label for="rfDbmInput" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Công suất (dBm)</label>
+              <input type="number" id="rfDbmInput" value="10" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-bold">
+            </div>
+            <div id="rfResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1"></div>
+          </div>
+        </div>
+
+        
+        <!-- Phase 2 (v11): 3 Advanced Pocket Engineering Tools -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Tool 4: MSL Lookup -->
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="droplets" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              4. Tra Cứu Nhạy Ẩm MSL (J-STD-033)
+            </h3>
+            <div class="text-xs">
+              <label for="mslLevelSelect" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Chọn cấp độ nhạy ẩm ghi trên túi IC</label>
+              <select id="mslLevelSelect" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+                <option value="1">MSL 1 (Không giới hạn)</option>
+                <option value="2">MSL 2 (1 năm)</option>
+                <option value="2a">MSL 2a (4 tuần)</option>
+                <option value="3" selected>MSL 3 (168 giờ — Phổ biến QFP/BGA)</option>
+                <option value="4">MSL 4 (72 giờ)</option>
+                <option value="5">MSL 5 (48 giờ)</option>
+                <option value="5a">MSL 5a (24 giờ)</option>
+                <option value="6">MSL 6 (Sấy ngay trước khi hàn)</option>
+              </select>
+            </div>
+            <div id="mslResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1"></div>
+          </div>
+
+          <!-- Tool 5: IPC-2221 Clearance -->
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              5. Cách Điện PCB (IPC-2221 Clearance)
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label for="ipcVoltInput" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Điện áp đỉnh (V)</label>
+                <input type="number" id="ipcVoltInput" value="48" min="1" max="5000" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              </div>
+              <div>
+                <label for="ipcLayerSelect" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Loại lớp phủ</label>
+                <select id="ipcLayerSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+                  <option value="extCoated" selected>Ngoài — Có Conformal</option>
+                  <option value="extUncoated">Ngoài — Trần (≤3050m)</option>
+                  <option value="internal">Lớp trong (Internal)</option>
+                </select>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-stone-600 dark:text-olive-300 cursor-pointer">
+              <input type="checkbox" id="ipcHighAlt" class="w-3.5 h-3.5 rounded text-olive-800">
+              <span>Khí tài hoạt động độ cao &gt; 3.050 m (áp dụng hệ số giảm mật độ khí ×1,48)</span>
+            </label>
+            <div id="ipcClearanceResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1"></div>
+          </div>
+
+          <!-- Tool 6: Cpk / FPY / DPMO -->
+          <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              6. Năng Lực Quy Trình (Cpk · FPY · DPMO)
+            </h3>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <div><label for="cpkLsl" class="block font-semibold text-stone-600 dark:text-olive-300">LSL</label><input type="number" id="cpkLsl" value="4.85" step="0.01" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+              <div><label for="cpkMean" class="block font-semibold text-stone-600 dark:text-olive-300">Trung bình</label><input type="number" id="cpkMean" value="5.01" step="0.01" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+              <div><label for="cpkUsl" class="block font-semibold text-stone-600 dark:text-olive-300">USL</label><input type="number" id="cpkUsl" value="5.15" step="0.01" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+              <div><label for="cpkStd" class="block font-semibold text-stone-600 dark:text-olive-300">Độ lệch σ</label><input type="number" id="cpkStd" value="0.03" step="0.005" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+              <div><label for="cpkPass" class="block font-semibold text-stone-600 dark:text-olive-300">Số đạt</label><input type="number" id="cpkPass" value="196" min="0" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+              <div><label for="cpkTotal" class="block font-semibold text-stone-600 dark:text-olive-300">Tổng mẫu</label><input type="number" id="cpkTotal" value="200" min="1" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+              <div class="col-span-3"><label for="cpkOpp" class="block font-semibold text-stone-600 dark:text-olive-300">Số cơ hội lỗi / bo mạch (vd: số linh kiện hoặc mối hàn để tính đúng DPMO)</label><input type="number" id="cpkOpp" value="100" min="1" class="w-full px-2 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+            </div>
+            <div id="cpkResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- Tool 7: 10 SMT Soldering Faults & Reflow Profile -->
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="wrench" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                7. Biểu Đồ Nhiệt Lò Reflow Chuẩn &amp; 10 Lỗi Hàn SMT Thường Gặp
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Lọc nhanh tên lỗi để xem nguyên nhân gốc và thao tác hiệu chỉnh tại dây chuyền.</p>
+            </div>
+            <input type="text" id="smtFaultSearch" placeholder="Lọc lỗi (vd: Bridging, Void, Cold...)" class="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs w-full sm:w-64">
+          </div>
+          <div id="reflowProfileTable" class="mb-2"></div>
+          <div id="smtFaultGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <!-- Tool 5: KCS Acceptance Checklist -->
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                8. Checklist Chuẩn Bị Nghiệm Thu KCS &amp; Thử Nghiệm Môi Trường
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Rà soát đủ 6 đầu mục trước khi mời Đại diện quân sự (KCS) ký biên bản nghiệm thu lô hàng.</p>
+            </div>
+            <span id="kcsProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">0/6</span>
+          </div>
+          <div id="kcsChecklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LỘ TRÌNH THĂNG TIẾN ==================== -->
+    <section id="tab-career" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-olive-900 dark:text-white">Lộ Trình Thăng Tiến Sĩ Quan (2025 → 2044)</h2>
+          <p class="text-sm text-stone-600 dark:text-olive-300 mt-1">Căn cứ Điều 17 Luật Sĩ quan QĐND Việt Nam &amp; bảng hệ số lương theo Nghị định 161/2026/NĐ-CP (lương cơ sở 2.530.000 đ/tháng).</p>
+        </div>
+        <label class="inline-flex items-center gap-2.5 px-4 py-2 rounded-xl bg-white dark:bg-olive-900/60 border border-stone-200 dark:border-olive-800 shadow-sm cursor-pointer select-none">
+          <input type="checkbox" id="earlyPromoToggle" class="w-4 h-4 rounded text-olive-800 focus:ring-olive-600">
+          <span class="text-xs font-semibold text-olive-900 dark:text-olive-100">Mô phỏng thăng trước niên hạn (-1 năm)</span>
+        </label>
+      </div>
+
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-base font-bold text-olive-900 dark:text-white">Mốc Quân Hàm, Độ Tuổi &amp; Lương Cơ Bản Dự Kiến</h3>
+          <span class="text-xs text-stone-500 dark:text-olive-300">Lưu ý: Điều kiện xét thăng cần đủ tiêu chuẩn Điều 12 &amp; trần quân hàm chức vụ cao hơn cấp hiện tại</span>
+        </div>
+        <div id="promoReadinessBox" class="mb-4"></div>
+        <div id="rankTimeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-olive-900 dark:text-white">4 Trụ Cột Hành Động Để Lên Đại Úy (2028) &amp; Quy Hoạch Chức Vụ</h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Đánh dấu những mục tiêu bạn đã đạt hoặc đang triển khai tại Z181.</p>
+          </div>
+          <div class="text-sm font-bold text-olive-800 dark:text-brass-300" id="careerProgressLabel">0/8 mục tiêu</div>
+        </div>
+        <div class="w-full bg-stone-100 dark:bg-olive-800 h-2.5 rounded-full overflow-hidden">
+          <div id="careerProgressBar" class="bg-brass-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="careerChecklistGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1"></div>
+      </div>
+
+      <!-- Item 1: Bản Đồ Nhịp Công Tác 4 Quý Z181 -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="calendar-range" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+              Bản Đồ Nhịp Công Tác 4 Quý Của Sĩ Quan Z181
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Bám sát chu kỳ thi đua, nghiệm thu, nghỉ phép 20 ngày và tái cân bằng tài chính trong năm.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-stone-100 dark:bg-olive-950 p-1 gap-1" id="quarterBtns">
+            <button type="button" data-q="q1" class="q-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Quý 1</button>
+            <button type="button" data-q="q2" class="q-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Quý 2</button>
+            <button type="button" data-q="q3" class="q-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Quý 3</button>
+            <button type="button" data-q="q4" class="q-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Quý 4</button>
+          </div>
+        </div>
+        <div id="quarterTaskList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+
+      <!-- Item 5: Lộ Trình Học Tập & Chứng Chỉ 3 Năm (2026–2028) Theo 2 Nhánh -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-olive-700 dark:text-brass-400"></i>
+              Lộ Trình Học Tập &amp; Chứng Chỉ 3 Năm (2026–2028)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Chọn nhánh phát triển phù hợp với định hướng cá nhân tại Z181 để tận dụng "2 giờ vàng" mỗi tối.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-stone-100 dark:bg-olive-950 p-1 gap-1" id="trackBtns">
+            <button type="button" data-track="tech" class="track-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Nhánh A: Chuyên gia Kỹ thuật</button>
+            <button type="button" data-track="mgmt" class="track-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Nhánh B: Quản lý Sản xuất</button>
+          </div>
+        </div>
+        <div id="learningRoadmapGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+      </div>
+
+      <!-- Phase 3: Annual Career & Wealth Portfolio Summary -->
+      <div class="bg-olive-900 text-white rounded-2xl p-6 border border-olive-800 shadow-md space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-brass-300">Hồ sơ Tổng kết năm — Hướng tới mốc Đại úy 2028</div>
+            <h3 class="text-lg font-extrabold mt-0.5">Bảng Tổng Hợp Năng Lực &amp; Tài Sản Cá Nhân</h3>
+          </div>
+          <button type="button" id="openAnnualPrintBtn" class="px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold transition-colors">Mở bản in Hồ sơ Năm</button>
+        </div>
+        <div id="annualPortfolioGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Phase 3 (v8): Kho Chứng cứ Thi đua & Hồ sơ Năng lực -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="folder-check" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              Kho Chứng Cứ Thi Đua &amp; Hồ Sơ Năng Lực (Xét Đại Úy &amp; Quy Hoạch)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Lưu tập trung giấy khen, quyết định công nhận sáng kiến, chứng chỉ, xếp loại Đảng viên để xuất nhanh hồ sơ cuối năm.</p>
+          </div>
+          <div class="flex items-center gap-2"><button type="button" id="exportEvidenceCsvBtn" class="px-3 py-1.5 rounded-xl bg-olive-100 dark:bg-olive-800 text-olive-900 dark:text-brass-300 text-xs font-semibold">Xuất CSV</button><button type="button" id="exportEvidenceDraftBtn" class="px-3 py-1.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold">Copy bản nháp Hồ sơ</button></div>
+        </div>
+        <form id="addEvidenceForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+          <input type="number" id="evYear" min="2020" max="2045" value="2026" required class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs font-semibold">
+          <select id="evType" class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs font-medium">
+            <option value="Khen thưởng / CSTĐ">Khen thưởng / CSTĐ</option>
+            <option value="Sáng kiến / Đề tài">Sáng kiến / Đề tài</option>
+            <option value="Chứng chỉ / Bằng cấp">Chứng chỉ / Bằng cấp</option>
+            <option value="Đánh giá Đảng viên">Đánh giá Đảng viên</option>
+          </select>
+          <input type="text" id="evTitle" placeholder="Nội dung thành tích (vd: Chiến sĩ thi đua cơ sở 2026)" required class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs">
+          <input type="text" id="evRef" placeholder="Số QĐ / Ghi chú" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-xs">
+          <button type="submit" class="sm:col-span-1 px-2.5 py-2 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold">+ Lưu</button>
+        </form>
+        <div id="evidenceList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Phase C (v9): Lộ trình Cao học Kỹ thuật & Khung Bài báo Khoa học (IMRaD) -->
+      <div data-v10-accordion="grad" data-open-stages="prep,family" class="v10-acc-card grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+                Checklist Ôn Thi Cao Học (HV KTQS / ĐHBK) &amp; Ngoại Ngữ
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Chuẩn bị từng bước trong khung "2 giờ vàng" buổi tối để nâng trình độ Thạc sĩ trước tuổi 30.</p>
+            </div>
+            <span id="gradProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300">0/5</span>
+          </div>
+          <div id="gradChecklist" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Khung Bài Báo Khoa Học Chuẩn IMRaD (Tạp Chí CNQP)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Biến sáng kiến tại Z181 thành bài báo khoa học tăng điểm quy hoạch cán bộ.</p>
+            </div>
+            <button type="button" id="copyImradBtn" class="px-3 py-1.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold shrink-0">Copy IMRaD</button>
+          </div>
+          <div class="grid grid-cols-1 gap-2 text-xs">
+            <input type="text" id="imradTitle" value="Nghiên cứu tối ưu hóa quy trình hàn dán SMT giảm lỗi cầu hàn trên bo mạch điều khiển đa lớp" class="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            <input type="text" id="imradMethod" value="Thiết kế thực nghiệm (DoE) kết hợp đo kiểm AOI và phân tích ảnh X-ray trên 200 mẫu bo thực tế" class="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            <input type="text" id="imradResult" value="Giảm tỷ lệ lỗi cầu hàn từ 3,2% xuống 0,6%, tiết kiệm 18% thời gian rework mỗi lô sản xuất" class="w-full px-3 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+          </div>
+          <div id="imradGuideList" class="space-y-1.5"></div>
+          <pre id="imradPreview" class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/70 border border-stone-200 dark:border-olive-800 text-[11px] leading-relaxed whitespace-pre-wrap font-sans max-h-40 overflow-y-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TIẾT KIỆM & QUẢN LÝ LƯƠNG (WITH SUB-TABS) ==================== -->
+    <section id="tab-saving" class="tab-panel space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-olive-900 dark:text-white">Tiết Kiệm, Tính Lương Thực Nhận &amp; Chi Tiêu Hàng Tháng</h2>
+        <p class="text-sm text-stone-600 dark:text-olive-300 mt-1">Tự động tính phụ cấp thâm niên (TT 224/2017/TT-BQP), khấu trừ BHXH 8% (Luật BHXH 2024), ghi sổ chi tiêu và lập kế hoạch mục tiêu lớn.</p>
+      </div>
+
+      <!-- Sub-tabs for Saving -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-stone-200 dark:border-olive-800" id="savingSubTabBar">
+        <button type="button" data-saving-sub="salary" class="saving-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Tính lương &amp; Phân bổ</button>
+        <button type="button" data-saving-sub="expenses" class="saving-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Sổ chi tiêu tháng</button>
+        <button type="button" data-saving-sub="goals" class="saving-sub-btn shrink-0 px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold transition-colors">Mục tiêu lớn &amp; 5 Nguyên tắc</button>
+      </div>
+
+      <!-- Saving Sub-panel 1: Salary & Allocation -->
+      <div id="saving-sub-salary" class="sub-panel active">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-5">
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+              Bộ Tính Lương Thực Nhận Sĩ Quan (VNĐ)
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="inputRankCoeff" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Quân hàm &amp; Hệ số lương</label>
+                <select id="inputRankCoeff" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+                  <option value="4.20">Thiếu úy (4,20)</option>
+                  <option value="4.60">Trung úy (4,60)</option>
+                  <option value="5.00" selected>Thượng úy (5,00)</option>
+                  <option value="5.40">Đại úy (5,40)</option>
+                  <option value="6.00">Thiếu tá (6,00)</option>
+                  <option value="6.60">Trung tá (6,60)</option>
+                  <option value="7.30">Thượng tá (7,30)</option>
+                  <option value="8.00">Đại tá (8,00)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="inputBaseSalary" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Lương hệ số (<span id="lblBaseUnitNote" class="text-olive-700 dark:text-brass-300">× 2,53 tr</span>)</label>
+                <input type="number" id="inputBaseSalary" step="50000" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+              </div>
+
+              <div>
+                <label for="inputServiceYears" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Số năm phục vụ QĐ (<span id="lblSeniorityPct" class="text-olive-700 dark:text-brass-300">5%</span> thâm niên)</label>
+                <input type="number" id="inputServiceYears" min="0" max="40" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+              </div>
+
+              <div>
+                <label for="inputPositionAllowance" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Phụ cấp chức vụ (tính nền BHXH)</label>
+                <input type="number" id="inputPositionAllowance" step="50000" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+              </div>
+
+              <div>
+                <label for="inputAllowances" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Phụ cấp đặc thù / ăn ca / độc hại</label>
+                <input type="number" id="inputAllowances" step="100000" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+              </div>
+
+              <div>
+                <label for="inputBonus" class="block text-xs font-semibold text-stone-700 dark:text-olive-200 mb-1">Thưởng / thu nhập tăng thêm TB tháng</label>
+                <input type="number" id="inputBonus" step="100000" min="0" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/60 border border-stone-200 dark:border-olive-800 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-stone-600 dark:text-olive-300">Phụ cấp thâm niên (đủ 5 năm: 5%, mỗi năm +1%):</span>
+                <strong id="calcSeniorityAmt" class="text-olive-800 dark:text-brass-300 money-sensitive">+0 đ</strong>
+              </div>
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-stone-600 dark:text-olive-300">
+                  <input type="checkbox" id="toggleBhxh" class="w-3.5 h-3.5 rounded text-olive-800">
+                  <span>Trừ BHXH bắt buộc quân nhân (8% nền lương + CV + TN):</span>
+                </label>
+                <strong id="calcBhxhAmt" class="text-red-600 dark:text-red-400 money-sensitive">-0 đ</strong>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-stone-200/70 dark:border-olive-800">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-stone-600 dark:text-olive-300">
+                  <input type="checkbox" id="togglePit" class="w-3.5 h-3.5 rounded text-olive-800">
+                  <span>Ước tính thuế TNCN (người phụ thuộc:</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="inputDependents" min="0" max="10" step="1" class="w-12 px-1.5 py-0.5 rounded border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-900 text-center text-xs font-semibold">
+                  <strong id="calcPitAmt" class="text-red-600 dark:text-red-400 money-sensitive">-0 đ</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-stone-100 dark:border-olive-800 space-y-2.5">
+              <div class="text-xs font-semibold text-stone-700 dark:text-olive-200">Chọn chiến lược phân bổ thu nhập thực nhận:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="budgetPresetBtns">
+                <button type="button" data-preset="balanced" class="preset-btn p-2.5 rounded-xl border text-left transition-all">
+                  <div class="text-xs font-bold">Cân bằng</div>
+                  <div class="text-[11px] opacity-80">50% / 30% / 20%</div>
+                </button>
+                <button type="button" data-preset="accelerate" class="preset-btn p-2.5 rounded-xl border text-left transition-all">
+                  <div class="text-xs font-bold">Tăng tốc (Khuyên dùng)</div>
+                  <div class="text-[11px] opacity-80">45% / 20% / 35%</div>
+                </button>
+                <button type="button" data-preset="home" class="preset-btn p-2.5 rounded-xl border text-left transition-all">
+                  <div class="text-xs font-bold">Tích lũy mua nhà</div>
+                  <div class="text-[11px] opacity-80">40% / 15% / 45%</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-olive-900 dark:text-white">Quỹ Dự Phòng Khẩn Cấp (6 tháng chi thiết yếu)</span>
+                <span id="efTargetBadge" class="text-xs font-extrabold text-olive-800 dark:text-brass-300 money-sensitive">0 đ</span>
+              </div>
+              <div>
+                <label for="inputEmergencyNow" class="block text-[11px] text-stone-600 dark:text-olive-300 mb-1">Số tiền dự phòng bạn đang có hiện tại (VNĐ):</label>
+                <input type="number" id="inputEmergencyNow" step="1000000" min="0" class="w-full px-3 py-2 rounded-lg border border-olive-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+              </div>
+              <div class="w-full bg-white dark:bg-olive-950 h-2 rounded-full overflow-hidden border border-olive-200 dark:border-olive-700">
+                <div id="efProgressBar" class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="efStatusText" class="text-xs text-olive-800 dark:text-olive-100 font-medium"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm flex flex-col justify-between space-y-5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-base font-bold text-olive-900 dark:text-white">Phân Bổ Dòng Tiền Hàng Tháng</h3>
+                <p class="text-xs text-stone-500 dark:text-olive-300">Thu nhập thực nhận ước tính: <strong id="totalIncomeDisplay" class="text-olive-900 dark:text-brass-300 text-sm money-sensitive">0 đ</strong></p>
+              </div>
+              <button type="button" id="syncToInvestBtn" class="px-3 py-1.5 rounded-lg bg-brass-100 dark:bg-brass-500/20 hover:bg-brass-200 text-brass-700 dark:text-brass-200 text-xs font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i>Đưa sang Đầu tư
+              </button>
+            </div>
+
+            <div class="relative h-72">
+              <canvas id="budgetChart"></canvas>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
+                <div class="text-[11px] font-semibold text-stone-500 dark:text-olive-300 uppercase">Thiết yếu (<span id="pctNeed">45</span>%)</div>
+                <div id="amtNeed" class="text-base font-extrabold text-olive-900 dark:text-white mt-0.5 money-sensitive">0 đ</div>
+                <div class="text-[11px] text-stone-500 dark:text-olive-400 mt-0.5">Ăn ở, đi lại, biếu bố mẹ</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-brass-50 dark:bg-brass-500/10 border border-brass-200 dark:border-brass-500/30">
+                <div class="text-[11px] font-semibold text-brass-700 dark:text-brass-300 uppercase">Linh hoạt (<span id="pctWant">20</span>%)</div>
+                <div id="amtWant" class="text-base font-extrabold text-brass-700 dark:text-brass-300 mt-0.5 money-sensitive">0 đ</div>
+                <div class="text-[11px] text-stone-600 dark:text-olive-300 mt-0.5">Hiếu hỉ, học tập, giải trí</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase">Tích lũy (<span id="pctSave">35</span>%)</div>
+                <div id="amtSave" class="text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 money-sensitive">0 đ</div>
+                <div class="text-[11px] text-stone-600 dark:text-olive-300 mt-0.5">Dự phòng &amp; Đầu tư DCA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saving Sub-panel 2: Expenses -->
+      <div id="saving-sub-expenses" class="sub-panel">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="receipt" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+                Sổ Ghi Chi Tiêu Theo Tháng
+              </h3>
+              <p id="expMomCompare" class="text-xs text-stone-500 dark:text-olive-300">So sánh trực tiếp với hạn mức Thiết yếu &amp; Linh hoạt đã cài đặt.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="month" id="expenseMonthFilter" class="px-2.5 py-1.5 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold">
+              <button type="button" id="exportExpCsvBtn" class="px-2.5 py-1.5 rounded-xl bg-olive-100 dark:bg-olive-800 text-olive-900 dark:text-brass-300 text-xs font-semibold shrink-0">Xuất CSV</button>
+              <button type="button" id="clearExpensesBtn" class="text-xs text-stone-500 dark:text-olive-300 hover:text-red-600 underline shrink-0">Xóa tháng này</button>
+            </div>
+          </div>
+
+          <form id="addExpenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="expNote" placeholder="Khoản chi (vd: Tiền nhà, xăng xe, hiếu hỉ...)" required class="sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <input type="number" id="expAmount" placeholder="Số tiền (VNĐ)" min="1000" step="10000" required class="sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-olive-600">
+            <select id="expCat" class="sm:col-span-2 px-2 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-medium">
+              <option value="need">Thiết yếu</option>
+              <option value="want">Linh hoạt</option>
+              <option value="save">Tích lũy</option>
+            </select>
+            <select id="expSubCat" class="sm:col-span-2 px-2 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-medium">
+              <option value="Ăn uống / Nhà ăn">Ăn uống / Nhà ăn</option>
+              <option value="Nhà ở / Điện nước">Nhà ở / Điện nước</option>
+              <option value="Xăng xe / Đi lại">Xăng xe / Đi lại</option>
+              <option value="Biếu bố mẹ">Biếu bố mẹ</option>
+              <option value="Hiếu hỉ / Đồng đội">Hiếu hỉ / Đồng đội</option>
+              <option value="Học tập / Sách">Học tập / Sách</option>
+              <option value="Sức khỏe / Thể thao">Sức khỏe / Thể thao</option>
+              <option value="Cá nhân / Giải trí">Cá nhân / Giải trí</option>
+              <option value="Tích lũy / Đầu tư">Tích lũy / Đầu tư</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold">+ Ghi</button>
+          </form>
+
+          <div id="expenseSummaryBars" class="space-y-2.5 text-xs"></div>
+          <div id="expenseTopSubCats" class="hidden p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-2 text-xs"></div>
+          <div id="expenseList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Saving Sub-panel 3: Big Goals & 5 Rules -->
+      <div id="saving-sub-goals" class="sub-panel space-y-6">
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="graduation-cap" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              Mô Phỏng Dòng Tiền Giai Đoạn Học Cao Học / Biến Động Thu Nhập
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Kiểm tra sức chịu đựng của quỹ đệm khi phát sinh học phí Thạc sĩ hoặc giảm thu nhập tăng thêm trong thời gian đi học.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div><label for="gradTuitionTr" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Tổng học phí (tr đ)</label><input type="number" id="gradTuitionTr" value="35" min="0" step="5" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+            <div><label for="gradMonths" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Thời gian học (tháng)</label><input type="number" id="gradMonths" value="24" min="6" max="48" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+            <div><label for="gradIncomeDrop" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Giảm thu nhập/tháng (tr)</label><input type="number" id="gradIncomeDrop" value="2" min="0" step="0.5" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+            <div><label for="gradReserveTr" class="block font-semibold text-stone-600 dark:text-olive-300 mb-1">Quỹ đệm học tập (tr đ)</label><input type="number" id="gradReserveTr" value="60" min="0" step="5" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold"></div>
+          </div>
+          <div id="gradSimResult" class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1"></div>
+        </div>
+
+
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="flag" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              Kế Hoạch Mục Tiêu Tài Chính Lớn (Tuổi 25–32)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Tính ngược số tiền cần trích mỗi tháng cho các cột mốc quan trọng (mua nhà ở xã hội LLVT, kết hôn, học Thạc sĩ...).</p>
+          </div>
+
+          <form id="addGoalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="goalTitle" placeholder="Tên mục tiêu (vd: Mua xe / Cưới hỏi)" required class="sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs focus:outline-none">
+            <input type="number" id="goalTarget" placeholder="Mục tiêu (tr đ)" min="5" step="5" required class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold focus:outline-none">
+            <input type="number" id="goalMonths" placeholder="Số tháng" min="3" max="180" required class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold focus:outline-none">
+            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold">+ Thêm</button>
+          </form>
+
+          <div id="bigGoalsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+        <!-- Phase 1: Rent vs Buy (NOXH LLVT) Calculator -->
+        <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="home" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+              Bài Toán Thuê Nhà vs. Vay Mua Nhà (NOXH Lực Lượng Vũ Trang)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Kiểm tra ngưỡng trả nợ an toàn (≤ 35% thu nhập thực nhận) để tránh áp lực dòng tiền tuổi 26–32.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div>
+              <label for="rbPrice" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Giá căn hộ (triệu đ)</label>
+              <input type="number" id="rbPrice" min="300" step="50" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="rbDown" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Vốn tự có (triệu đ)</label>
+              <input type="number" id="rbDown" min="0" step="20" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="rbRate" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Lãi suất vay (%/năm)</label>
+              <input type="number" id="rbRate" min="2" max="15" step="0.2" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="rbYears" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Thời hạn vay (năm)</label>
+              <input type="number" id="rbYears" min="5" max="30" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="rbRent" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tiền thuê nhà (tr/tháng)</label>
+              <input type="number" id="rbRent" min="1" max="20" step="0.5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+            <div>
+              <label for="rbOppRate" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Lãi suất cơ hội (%/năm)</label>
+              <input type="number" id="rbOppRate" min="0" max="18" step="0.5" value="8" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            </div>
+          </div>
+          <div id="rentBuyResult" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+          <div id="rentBuyNetWorth510" class="text-xs"></div>
+          <!-- Phase C (v9): Mô phỏng sốc lãi suất thả nổi sau ưu đãi -->
+          <div class="pt-3 border-t border-stone-200 dark:border-olive-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-olive-900 dark:text-brass-300">Kiểm thử Sốc Lãi Suất Thả Nổi (Sau hết 1–2 năm ưu đãi):</div>
+              <div class="flex items-center gap-2 text-xs">
+                <label for="rbShockDelta" class="text-stone-600 dark:text-olive-300">Biên độ tăng thêm:</label>
+                <select id="rbShockDelta" class="px-2.5 py-1 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+                  <option value="2">+2% / năm</option>
+                  <option value="3" selected>+3% / năm (Phổ biến)</option>
+                  <option value="4">+4% / năm (Căng thẳng)</option>
+                </select>
+              </div>
+            </div>
+            <div id="rentBuyShockResult" class="p-3 rounded-xl border text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Phase C (v9): Tài chính Hộ gia đình 2 Nguồn Thu Nhập (Vợ Chồng) -->
+        <div data-v10-accordion="dual" data-open-stages="family" class="v10-acc-card bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+              Quản Trị Dòng Tiền Hộ Gia Đình (2 Nguồn Thu Nhập Vợ Chồng)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Chia tỷ lệ đóng góp Quỹ Chung công bằng theo tỷ trọng thu nhập, giữ quỹ riêng tôn trọng nhau và tối đa hóa tích lũy chung.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="dualSpouseInc" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Thu nhập vợ/chồng (triệu đ/tháng)</label>
+              <input type="number" id="dualSpouseInc" value="12" min="0" step="0.5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+            <div>
+              <label for="dualSharedExp" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Chi phí chung gia đình (triệu đ/tháng)</label>
+              <input type="number" id="dualSharedExp" value="14" min="0" step="0.5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+            <div>
+              <label for="dualSharedSavePct" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tỷ lệ trích Quỹ tích lũy chung (%)</label>
+              <input type="number" id="dualSharedSavePct" value="35" min="5" max="70" step="5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+            </div>
+          </div>
+          <div id="dualIncomeResult" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+
+        <!-- Item 4: Bộ Chia Tiền Thưởng Cục & Đối Chiếu Quyền Lợi Bảo Vệ Quân Nhân -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="gift" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Bộ Chia Tiền Thưởng Cục (Thưởng Tết / Sáng Kiến)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Chặn lạm phát lối sống khi nhận khoản tiền lớn: khóa ngay phần lớn vào tích lũy dài hạn.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="lumpSumInput" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Khoản thưởng nhận được (triệu đ)</label>
+                <input type="number" id="lumpSumInput" min="1" step="1" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              </div>
+              <div>
+                <label for="lumpSumMode" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Chế độ chia kỷ luật</label>
+                <select id="lumpSumMode" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-medium">
+                  <option value="strict">Tăng tốc tài sản (70% Đầu tư / 15% Gia đình / 15% Tự thưởng)</option>
+                  <option value="tet">Cân bằng dịp Tết (50% Đầu tư / 30% Biếu &amp; Tết / 20% Tự thưởng)</option>
+                </select>
+              </div>
+            </div>
+            <div id="lumpSumBreakdown" class="grid grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="shield" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                Đối Chiếu Quyền Lợi Bảo Vệ Quân Nhân (Tránh Mua Trùng Bảo Hiểm)
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Hiểu rõ phần Quân đội đã lo trước khi cân nhắc bất kỳ hợp đồng bảo hiểm thương mại nào.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-stone-200 dark:border-olive-800 text-stone-500 dark:text-olive-300">
+                    <th class="py-2 pr-2">Hạng mục</th>
+                    <th class="py-2 pr-2">Quân đội đã bảo vệ</th>
+                    <th class="py-2">Phần cần tự dự phòng</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 dark:divide-olive-800 text-stone-700 dark:text-olive-200">
+                  <tr>
+                    <td class="py-2 pr-2 font-semibold">Y tế bản thân</td>
+                    <td class="py-2 pr-2">BHYT quân nhân hưởng mức cao tại viện quân y &amp; đúng tuyến.</td>
+                    <td class="py-2">Chỉ cần quỹ dự phòng 6 tháng cho chi phí ngoài danh mục.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-2 font-semibold">Y tế thân nhân</td>
+                    <td class="py-2 pr-2">Bố mẹ, vợ, con được cấp thẻ BHYT 100% ngân sách (TT 98/2025).</td>
+                    <td class="py-2">Cân nhắc thẻ chăm sóc sức khỏe rời giá thấp nếu cần viện tư.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-2 font-semibold">Hưu trí &amp; Dài hạn</td>
+                    <td class="py-2 pr-2">BHXH bắt buộc (8% cá nhân + 17% đơn vị) đảm bảo lương hưu ổn định.</td>
+                    <td class="py-2">Tự tích sản ETF/Vàng; <strong>tránh</strong> mua bảo hiểm liên kết đầu tư phí cao.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <details class="group bg-white dark:bg-olive-900/60 rounded-2xl p-5 border border-stone-200 dark:border-olive-800 shadow-sm">
+          <summary class="text-base font-bold text-olive-900 dark:text-white cursor-pointer list-none flex items-center justify-between gap-2">
+            <span>5 Nguyên Tắc Tiết Kiệm Thực Chiến Cho Sĩ Quan Trẻ Tại Hà Nội</span>
+            <span class="text-xs font-semibold text-brass-600 dark:text-brass-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3.5 text-xs mt-4">
+            <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+              <div class="font-bold text-olive-900 dark:text-brass-300">1. Trả cho mình trước</div>
+              <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Ngay khi lương về tài khoản, chuyển tự động 30–35% sang tài khoản tiết kiệm/đầu tư riêng rồi mới chi tiêu phần còn lại.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+              <div class="font-bold text-olive-900 dark:text-brass-300">2. Tránh bẫy trả góp 0%</div>
+              <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Chỉ mua đồ công nghệ, xe máy mới khi có đủ tiền mặt và giá trị không vượt quá 3 tháng lương, tránh "gánh nợ tiêu sản".</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+              <div class="font-bold text-olive-900 dark:text-brass-300">3. Tận dụng phúc lợi</div>
+              <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Tận dụng tối đa chế độ BHYT quân nhân, bữa ăn tập thể, nhà công vụ hoặc chính sách nhà ở xã hội lực lượng vũ trang.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+              <div class="font-bold text-olive-900 dark:text-brass-300">4. Khoá tiền thưởng</div>
+              <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Dành tối thiểu 70% tiền thưởng lễ, Tết, thưởng sáng kiến để nạp thẳng vào quỹ đầu tư dài hạn thay vì nâng mức sống đột ngột.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-1.5">
+              <div class="font-bold text-olive-900 dark:text-brass-300">5. Quy tắc 72 giờ</div>
+              <p class="text-stone-600 dark:text-olive-200 leading-relaxed">Với mọi khoản mua sắm không thiết yếu trên 1 triệu đồng, chờ đủ 72 giờ trước khi thanh toán để cắt 80% chi tiêu cảm tính.</p>
+            </div>
+          </div>
+        </details>
+
+        <!-- Phase 2 (v8): Cẩm nang NOXH LLVT (Hà Nội) & Kịch bản Kết hôn / Sinh con -->
+        <div data-v10-accordion="familygoals" data-open-stages="prep,family" class="v10-acc-card grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="building-2" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+                  Checklist Hồ Sơ NOXH Lực Lượng Vũ Trang (Hà Nội)
+                </h3>
+                <p class="text-xs text-stone-500 dark:text-olive-300">Chuẩn bị sớm từng đầu mục để sẵn sàng nộp ngay khi Bộ Quốc phòng mở bán dự án.</p>
+              </div>
+              <span id="noxhProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">0/6</span>
+            </div>
+            <div id="noxhChecklist" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="baby" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+                Kịch Bản Tài Chính Kết Hôn &amp; Sinh Con Đầu Lòng
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Tính trước quỹ cưới, chi phí đón em bé và lớp đệm 6 tháng vợ nghỉ thai sản tại Hà Nội.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label for="famWeddingTr" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Dự toán cưới (triệu đ)</label>
+                <input type="number" id="famWeddingTr" min="0" step="10" value="150" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+              </div>
+              <div>
+                <label for="famBabyTr" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Quỹ sinh &amp; 6 tháng thai sản (tr)</label>
+                <input type="number" id="famBabyTr" min="0" step="10" value="100" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+              </div>
+              <div>
+                <label for="famSavedTr" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Quỹ gia đình đã có (triệu đ)</label>
+                <input type="number" id="famSavedTr" min="0" step="5" value="40" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+              </div>
+              <div>
+                <label for="famMonths" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Thời gian chuẩn bị (tháng)</label>
+                <input type="number" id="famMonths" min="3" max="60" step="1" value="24" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-sm font-semibold">
+              </div>
+            </div>
+            <div id="familyPlanResult" class="p-3.5 rounded-xl bg-olive-50 dark:bg-olive-800/50 border border-olive-200 dark:border-olive-700 text-xs space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: ĐẦU TƯ THÔNG MINH ==================== -->
+    <section id="tab-invest" class="tab-panel space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-olive-900 dark:text-white">Đầu Tư An Toàn, Thụ Động, Lãi Kép &amp; Kiểm Thử Biến Động</h2>
+        <p class="text-sm text-stone-600 dark:text-olive-300 mt-1">Ưu tiên các kênh minh bạch, ít tốn thời gian canh bảng điện để không ảnh hưởng nhiệm vụ tại Z181.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/40 flex items-start gap-3 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+        <div>
+          <strong>Nguyên tắc kỷ luật tài chính của quân nhân:</strong> Chỉ đầu tư tài sản thụ động, hợp pháp, minh bạch; <strong>tuyệt đối tránh</strong> vay margin, tiền ảo/forex không được cấp phép, mô hình đa cấp lợi nhuận cao bất thường và không giao dịch chứng khoán trong giờ làm việc.
+        </div>
+      </div>
+
+      <!-- Compound Interest Calculator + Stress Test Toggle -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="line-chart" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+            Mô Phỏng Lãi Kép &amp; Sức Mua Thực
+          </h3>
+
+          <div class="space-y-3.5">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Vốn ban đầu</span>
+                <span id="lblInitVnd" class="text-olive-800 dark:text-brass-300 font-bold">50 triệu đ</span>
+              </div>
+              <input type="range" id="rngInitVnd" min="0" max="500" step="10" value="50" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Góp đều mỗi tháng</span>
+                <span id="lblMonthlyVnd" class="text-olive-800 dark:text-brass-300 font-bold">6,0 triệu đ</span>
+              </div>
+              <input type="range" id="rngMonthlyVnd" min="1" max="25" step="0.5" value="6" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Lợi suất danh nghĩa kỳ vọng (%/năm)</span>
+                <span id="lblRate" class="text-olive-800 dark:text-brass-300 font-bold">10%/năm</span>
+              </div>
+              <input type="range" id="rngRate" min="4" max="15" step="0.5" value="10" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Lạm phát dự kiến (%/năm)</span>
+                <span id="lblInflation" class="text-amber-700 dark:text-amber-300 font-bold">3,5%/năm</span>
+              </div>
+              <input type="range" id="rngInflation" min="0" max="8" step="0.5" value="3.5" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>Thời gian tích lũy</span>
+                <span id="lblYears" class="text-olive-800 dark:text-brass-300 font-bold">10 năm (đến 36 tuổi)</span>
+              </div>
+              <input type="range" id="rngYears" min="3" max="25" step="1" value="10" class="w-full h-1.5 bg-stone-200 dark:bg-olive-800 rounded-lg cursor-pointer">
+            </div>
+
+            <!-- NEW: Market Stress Test Toggle -->
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-red-50/70 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 cursor-pointer text-xs">
+              <input type="checkbox" id="toggleStressTest" class="w-4 h-4 rounded text-red-600">
+              <span class="font-semibold text-red-800 dark:text-red-300">Bật Stress-test: Thị trường giảm sốc -25% ở Năm 2 (nhưng vẫn kiên trì DCA)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-stone-100 dark:border-olive-800">
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/60 border border-stone-200 dark:border-olive-800">
+              <div class="text-[10px] font-semibold text-stone-500 dark:text-olive-300 uppercase">Tổng vốn gốc</div>
+              <div id="resPrincipal" class="text-sm font-extrabold text-stone-800 dark:text-white mt-0.5 money-sensitive">0 đ</div>
+            </div>
+            <div class="p-3 rounded-xl bg-brass-50 dark:bg-brass-500/10 border border-brass-200 dark:border-brass-500/30">
+              <div class="text-[10px] font-semibold text-brass-700 dark:text-brass-300 uppercase">Tiền lãi kép</div>
+              <div id="resInterest" class="text-sm font-extrabold text-brass-700 dark:text-brass-300 mt-0.5 money-sensitive">0 đ</div>
+            </div>
+            <div class="p-3 rounded-xl bg-olive-900 text-white">
+              <div class="text-[10px] font-semibold text-olive-200 uppercase">Tổng danh nghĩa</div>
+              <div id="resTotal" class="text-sm font-extrabold text-brass-300 mt-0.5 money-sensitive">0 đ</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30">
+              <div class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase">Sức mua thực</div>
+              <div id="resRealTotal" class="text-sm font-extrabold text-emerald-800 dark:text-emerald-300 mt-0.5 money-sensitive">0 đ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base font-bold text-olive-900 dark:text-white">Biểu Đồ Tăng Trưởng Tài Sản (Danh Nghĩa vs. Sau Lạm Phát)</h3>
+            <span class="text-xs text-stone-500 dark:text-olive-300">Đơn vị: Triệu VNĐ</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="investChart"></canvas>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-stone-700 dark:text-olive-200 cursor-pointer pt-1">
+              <input type="checkbox" id="toggleIncludeFees" checked class="w-4 h-4 rounded text-olive-800">
+              <span>Khấu trừ thuế &amp; phí thực tế VN (~0,8%/năm phí quản lý + 0,1% thuế bán)</span>
+            </label>
+          <p id="stressTestNote" class="text-xs text-stone-500 dark:text-olive-300 italic">Đường "Giá trị thực sau lạm phát" quy đổi tài sản tương lai về sức mua đồng tiền hôm nay.</p>
+        </div>
+      </div>
+
+      <!-- Asset Allocation by Risk Profile -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white">Gợi Ý Phân Bổ Danh Mục Thụ Động</h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Chọn khẩu vị rủi ro phù hợp với giai đoạn tài chính hiện tại của bạn (sau khi đã có đủ quỹ dự phòng 6 tháng).</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-stone-100 dark:bg-olive-950 p-1 gap-1" id="riskProfileBtns">
+            <button type="button" data-risk="conservative" class="risk-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Thận trọng</button>
+            <button type="button" data-risk="balanced" class="risk-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Cân bằng</button>
+            <button type="button" data-risk="growth" class="risk-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Tăng trưởng</button>
+          </div>
+        </div>
+        <div id="allocationBars" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+      <!-- Phase 2: 6-Month Portfolio Rebalancer -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="scale" class="w-5 h-5 text-brass-600 dark:text-brass-400"></i>
+              Tái Cân Bằng Danh Mục Đầu Tư (Kiểm Tra 6 Tháng/Lần)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Nhập giá trị đang nắm giữ hiện tại (triệu đ) để đối chiếu với tỷ trọng mục tiêu phía trên; hệ thống tự báo kênh nào lệch quá 5%.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label for="holdCash" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tiết kiệm NH (tr đ)</label>
+            <input type="number" id="holdCash" min="0" step="5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+          </div>
+          <div>
+            <label for="holdGold" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Vàng 9999 (tr đ)</label>
+            <input type="number" id="holdGold" min="0" step="5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+          </div>
+          <div>
+            <label for="holdEtf" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Quỹ mở / ETF (tr đ)</label>
+            <input type="number" id="holdEtf" min="0" step="5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+          </div>
+          <div>
+            <label for="holdStock" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Cổ phiếu cổ tức (tr đ)</label>
+            <input type="number" id="holdStock" min="0" step="5" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="syncHoldingsFromLogsBtn" class="px-3 py-1.5 rounded-xl bg-olive-100 dark:bg-olive-800 hover:bg-olive-200 text-olive-900 dark:text-brass-300 text-xs font-semibold">↻ Đồng bộ từ Sổ tiết kiệm &amp; DCA</button>
+          <button type="button" id="syncNetWorthBtn" class="px-3 py-1.5 rounded-xl bg-brass-100 dark:bg-brass-500/20 hover:bg-brass-200 text-brass-800 dark:text-brass-200 text-xs font-semibold">↑ Ghi nhanh tổng danh mục vào Tài sản ròng</button>
+          <button type="button" id="exportInvestCsvBtn" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-olive-800 hover:bg-stone-200 text-stone-700 dark:text-olive-200 text-xs font-semibold">↓ Xuất CSV Tiết kiệm &amp; DCA</button>
+        </div>
+        <div id="rebalanceOutput" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Phase 3: Net Worth Tracker -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="landmark" class="w-5 h-5 text-olive-700 dark:text-brass-400"></i>
+              Theo Dõi Tài Sản Ròng Định Kỳ (Net Worth Tracker)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Lưu mốc Tài sản ròng (Tổng tài sản − Tổng nợ) theo từng quý/tháng để đo tốc độ tích lũy thật hướng tới tuổi 30.</p>
+          </div>
+          <span id="currentNetWorthBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-900 dark:text-brass-300">Tài sản ròng: 0 tr</span>
+        </div>
+        <form id="addNetWorthForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+          <input type="text" id="nwLabel" placeholder="Kỳ ghi nhận (vd: Q4/2026)" required class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+          <input type="number" id="nwAssets" placeholder="Tổng tài sản (tr đ)" min="0" step="5" required class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+          <input type="number" id="nwDebt" placeholder="Tổng nợ vay (tr đ)" min="0" step="5" required class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+          <button type="submit" class="sm:col-span-3 px-3 py-2 rounded-xl bg-olive-800 hover:bg-olive-700 text-white font-semibold">+ Lưu mốc Tài sản ròng</button>
+        </form>
+        <div class="relative h-72">
+          <canvas id="netWorthChart"></canvas>
+        </div>
+      </div>
+
+
+      <!-- Bảng So Sánh 4 Kênh Đầu Tư Thụ Động Tại Việt Nam -->
+      <details open class="group bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm">
+        <summary class="text-base font-bold text-olive-900 dark:text-white cursor-pointer list-none flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2"><i data-lucide="table-2" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>Bảng So Sánh Nhanh 4 Kênh Đầu Tư Thụ Động Tại Việt Nam</span>
+          <span class="text-xs font-semibold text-brass-600 dark:text-brass-400 group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left text-xs border-collapse min-w-[600px]">
+            <thead>
+              <tr class="border-b border-stone-200 dark:border-olive-800 text-stone-500 dark:text-olive-300">
+                <th class="py-2 pr-3">Kênh đầu tư</th>
+                <th class="py-2 pr-3">Vốn tối thiểu</th>
+                <th class="py-2 pr-3">Thanh khoản</th>
+                <th class="py-2 pr-3">Thuế &amp; phí chính</th>
+                <th class="py-2 pr-3">Kỳ hạn khuyến nghị</th>
+                <th class="py-2">Lưu ý kỷ luật</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 dark:divide-olive-800 text-stone-700 dark:text-olive-200">
+              <tr>
+                <td class="py-2.5 pr-3 font-bold text-olive-900 dark:text-white">Tiết kiệm ngân hàng</td>
+                <td class="py-2.5 pr-3">Từ 1 triệu đ</td>
+                <td class="py-2.5 pr-3">Rất cao (rút ngay)</td>
+                <td class="py-2.5 pr-3">Miễn thuế TNCN</td>
+                <td class="py-2.5 pr-3">6–12 tháng</td>
+                <td class="py-2.5">Chia nhiều sổ nhỏ làm quỹ dự phòng 6 tháng.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-bold text-olive-900 dark:text-white">Vàng nhẫn 9999</td>
+                <td class="py-2.5 pr-3">Từ 0,5–1 chỉ</td>
+                <td class="py-2.5 pr-3">Cao (tiệm lớn)</td>
+                <td class="py-2.5 pr-3">Chênh lệch mua–bán</td>
+                <td class="py-2.5 pr-3">Trên 3 năm</td>
+                <td class="py-2.5">Mua tích sản đều, giữ hóa đơn, không lướt sóng.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-bold text-olive-900 dark:text-white">Quỹ mở / ETF VN30</td>
+                <td class="py-2.5 pr-3">Từ 100k–1 triệu</td>
+                <td class="py-2.5 pr-3">T+2 đến T+5</td>
+                <td class="py-2.5 pr-3">Phí QL ~0,6–2%/năm + 0,1% bán</td>
+                <td class="py-2.5 pr-3">5–10+ năm</td>
+                <td class="py-2.5">Tự động DCA ngày nhận lương, không canh bảng giờ làm.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-bold text-olive-900 dark:text-white">Cổ phiếu cổ tức</td>
+                <td class="py-2.5 pr-3">100 cổ phiếu/lô</td>
+                <td class="py-2.5 pr-3">T+2,5</td>
+                <td class="py-2.5 pr-3">Phí GD ~0,15% + 0,1% bán + 5% cổ tức</td>
+                <td class="py-2.5 pr-3">3–5+ năm</td>
+                <td class="py-2.5">Tuyệt đối không dùng margin, chỉ đọc BCTC cuối tuần.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <!-- NEW: 5-Question Anti-Scam & Investment Safety Checklist -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>
+              Checklist 5 Câu Hỏi Thẩm Định Trước Khi Xuống Tiền (Chống Lừa Đảo)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Tự đánh dấu cho bất kỳ kênh/cơ hội đầu tư nào bạn đang cân nhắc — phải đạt đủ 5/5 mới nên giải ngân.</p>
+          </div>
+          <span id="scamCheckVerdict" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Chưa đủ 5/5 tiêu chí an toàn</span>
+        </div>
+        <div id="scamChecklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+
+      <!-- Phase 4 (v11): Bear Market Playbook & VN Invest Fees -->
+      <div class="bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-5">
+        <div>
+          <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+            Cẩm Nang Ứng Xử Khi Thị Trường Sập (Bear Market Playbook) &amp; Thuế/Phí Thực Tế VN
+          </h3>
+          <p class="text-xs text-stone-500 dark:text-olive-300">Kịch bản hành động kỷ luật theo từng mức sụt giảm của thị trường để không hoảng loạn bán đáy.</p>
+        </div>
+        <div id="bearPlaybookList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div class="space-y-2 pt-2 border-t border-stone-200 dark:border-olive-800">
+          <div class="text-xs font-bold text-olive-900 dark:text-brass-300">Bảng Đối Chiếu Thuế &amp; Phí Thực Tế Các Kênh Đầu Tư Tại Việt Nam</div>
+          <div id="vnInvestFeesTable"></div>
+        </div>
+      </div>
+
+
+      <!-- Phase 2 (v8): Sổ Tiết Kiệm Đáo Hạn & Nhật Ký DCA Giá Vốn Trung Bình -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Sổ tiết kiệm kỳ hạn -->
+        <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+                <i data-lucide="landmark" class="w-4 h-4 text-olive-700 dark:text-brass-400"></i>
+                Sổ Theo Dõi Tiền Gửi Tiết Kiệm &amp; Ngày Đáo Hạn
+              </h3>
+              <p class="text-xs text-stone-500 dark:text-olive-300">Tự động cảnh báo trên Tổng quan khi có sổ sắp đáo hạn trong vòng 14 ngày.</p>
+            </div>
+            <span id="depositTotalBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 money-sensitive">0 tr</span>
+          </div>
+          <form id="addDepositForm" class="grid grid-cols-2 sm:grid-cols-12 gap-2 text-xs">
+            <input type="text" id="depBank" placeholder="Ngân hàng (vd: MB Bank)" required class="col-span-2 sm:col-span-4 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            <input type="number" id="depAmount" placeholder="Số tiền (tr)" min="1" step="0.5" required class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            <input type="number" id="depRate" placeholder="Lãi %/năm" min="0.5" max="15" step="0.1" value="5.5" required class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            <input type="date" id="depMaturity" required class="col-span-2 sm:col-span-3 px-2 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            <button type="submit" class="col-span-2 sm:col-span-1 px-2 py-2 rounded-lg bg-olive-800 hover:bg-olive-700 text-white font-semibold">+</button>
+          </form>
+          <div id="depositList" class="space-y-2 max-h-52 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- Nhật ký DCA & Giá vốn trung bình -->
+        <div class="lg:col-span-6 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              Nhật Ký Mua Tích Sản (DCA) &amp; Giá Vốn Trung Bình
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Ghi từng đợt mua định kỳ (vàng nhẫn theo chỉ, ETF/CCQ theo đơn vị) để tự tính giá vốn bình quân.</p>
+          </div>
+          <form id="addDcaForm" class="grid grid-cols-2 sm:grid-cols-12 gap-2 text-xs">
+            <select id="dcaAsset" class="col-span-2 sm:col-span-4 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-medium">
+              <option value="Vàng nhẫn 9999 (chỉ)">Vàng nhẫn 9999 (chỉ)</option>
+              <option value="ETF VN30 / CCQ (đv)">ETF VN30 / CCQ (đv)</option>
+              <option value="Cổ phiếu tích sản (cp)">Cổ phiếu tích sản (cp)</option>
+            </select>
+            <input type="number" id="dcaQty" placeholder="Số lượng" min="0.01" step="0.1" required class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            <input type="number" id="dcaCostTr" placeholder="Tổng tiền (tr)" min="0.1" step="0.1" required class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+            <button type="submit" class="col-span-2 sm:col-span-2 px-2.5 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-olive-900 font-bold">+ Ghi</button>
+          </form>
+          <div id="dcaSummaryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+          <div id="dcaLogList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+
+      <!-- v12: Kỷ Luật DCA & Nhật Ký Quyết Định Đầu Tư -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-3">
+          <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+            Tâm Lý &amp; Kỷ Luật Đầu Tư Thụ Động
+          </h3>
+          <div id="dcaDisciplineBox"></div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white dark:bg-olive-900/60 rounded-2xl p-6 border border-stone-200 dark:border-olive-800 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-olive-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+              Nhật Ký Quyết Định Đầu Tư (Investment Journal)
+            </h3>
+            <p class="text-xs text-stone-500 dark:text-olive-300">Ghi rõ luận điểm &amp; tâm trạng trước mỗi lần mua/bán để tự kiểm chứng lại sau 6–12 tháng, triệt tiêu quyết định cảm tính.</p>
+          </div>
+          <form id="investJournalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+            <input type="text" id="ijAsset" placeholder="Tài sản (vd: ETF VN30 / Vàng 9999)" required class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            <select id="ijAction" class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              <option value="Mua DCA">Mua DCA định kỳ</option>
+              <option value="Tái cân bằng">Tái cân bằng danh mục</option>
+              <option value="Giữ nguyên">Giữ nguyên (Chống bán tháo)</option>
+              <option value="Bán chốt/cơ cấu">Bán chốt / Cơ cấu lại</option>
+            </select>
+            <select id="ijMood" class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 font-semibold">
+              <option value="Bình tĩnh / Đúng kế hoạch">Bình tĩnh / Đúng kế hoạch</option>
+              <option value="Lo lắng / Thị trường giảm">Lo lắng / Thị trường giảm</option>
+              <option value="FOMO / Vội vàng">FOMO / Vội vàng</option>
+            </select>
+            <input type="text" id="ijThesis" placeholder="Luận điểm cốt lõi (tại sao thực hiện quyết định này?)" required class="sm:col-span-10 px-2.5 py-2 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60">
+            <button type="submit" class="sm:col-span-2 px-2.5 py-2 rounded-lg bg-olive-800 hover:bg-olive-700 text-white font-bold">+ Lưu</button>
+          </form>
+          <div id="investJournalList" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar (1-Hand Friendly) -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-olive-900 border-t border-stone-200 dark:border-olive-800 px-1 py-1.5 grid grid-cols-6 gap-0.5 shadow-lg">
+    <button type="button" data-tab="overview" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i><span>Tổng quan</span>
+    </button>
+    <button type="button" data-tab="life" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="heart-pulse" class="w-4 h-4 mb-0.5"></i><span>Đời sống</span>
+    </button>
+    <button type="button" data-tab="work" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="cpu" class="w-4 h-4 mb-0.5"></i><span>Z181</span>
+    </button>
+    <button type="button" data-tab="career" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="award" class="w-4 h-4 mb-0.5"></i><span>Thăng tiến</span>
+    </button>
+    <button type="button" data-tab="saving" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="piggy-bank" class="w-4 h-4 mb-0.5"></i><span>Tiết kiệm</span>
+    </button>
+    <button type="button" data-tab="invest" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="trending-up" class="w-4 h-4 mb-0.5"></i><span>Đầu tư</span>
+    </button>
+  </nav>
+
+  <!-- Floating Quick-Add Action Button (+) -->
+  <button type="button" id="quickFab" class="fixed bottom-16 lg:bottom-6 right-4 lg:right-6 z-40 w-12 h-12 rounded-full bg-brass-500 hover:bg-brass-400 text-olive-900 shadow-lg flex items-center justify-center transition-transform hover:scale-105" title="Ghi nhanh chi tiêu hoặc sáng kiến" aria-label="Ghi nhanh">
+    <i data-lucide="plus" class="w-6 h-6"></i>
+  </button>
+
+  <!-- Quick Add Modal -->
+  <div id="quickAddModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-olive-900 rounded-2xl max-w-md w-full p-5 border border-stone-200 dark:border-olive-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-olive-900 dark:text-white">Ghi Nhanh (5 Giây)</h3>
+        <button type="button" data-close-modal="quickAddModal" class="text-stone-400 hover:text-stone-700 dark:hover:text-white text-lg font-bold px-1">×</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 bg-stone-100 dark:bg-olive-950 p-1 rounded-xl">
+        <button type="button" data-qtab="exp" class="qtab-btn py-1.5 rounded-lg text-xs font-semibold">Ghi khoản chi</button>
+        <button type="button" data-qtab="inno" class="qtab-btn py-1.5 rounded-lg text-xs font-semibold">Ghi sáng kiến</button>
+      </div>
+      <form id="quickExpForm" class="space-y-3">
+        <input type="text" id="qExpNote" placeholder="Nội dung chi (vd: Cà phê, xăng xe...)" required class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="qExpAmt" placeholder="Số tiền (VNĐ)" min="1000" step="10000" required class="px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm font-semibold">
+          <select id="qExpCat" class="px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-medium">
+            <option value="need">Thiết yếu</option>
+            <option value="want">Linh hoạt</option>
+            <option value="save">Tích lũy</option>
+          </select>
+        </div>
+        <select id="qExpSubCat" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-medium">
+          <option value="Ăn uống / Nhà ăn">Danh mục: Ăn uống / Nhà ăn</option>
+          <option value="Nhà ở / Điện nước">Danh mục: Nhà ở / Điện nước</option>
+          <option value="Xăng xe / Đi lại">Danh mục: Xăng xe / Đi lại</option>
+          <option value="Biếu bố mẹ">Danh mục: Biếu bố mẹ</option>
+          <option value="Hiếu hỉ / Đồng đội">Danh mục: Hiếu hỉ / Đồng đội</option>
+          <option value="Học tập / Sách">Danh mục: Học tập / Sách</option>
+          <option value="Sức khỏe / Thể thao">Danh mục: Sức khỏe / Thể thao</option>
+          <option value="Cá nhân / Giải trí">Danh mục: Cá nhân / Giải trí</option>
+          <option value="Tích lũy / Đầu tư">Danh mục: Tích lũy / Đầu tư</option>
+        </select>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-olive-800 hover:bg-olive-700 text-white text-sm font-semibold">Lưu khoản chi</button>
+      </form>
+      <form id="quickInnoForm" class="space-y-3 hidden">
+        <input type="text" id="qInnoTitle" placeholder="Ý tưởng sáng kiến cải tiến tại Z181..." required class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+        <select id="qInnoArea" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-medium">
+          <option value="SMT / Mạch in">SMT / Mạch in</option>
+          <option value="Quang điện tử">Quang điện tử</option>
+          <option value="QA / QC">QA / QC</option>
+          <option value="Quản lý / 5S">Quản lý / 5S</option>
+        </select>
+        <input type="text" id="qInnoImpact" placeholder="Hiệu quả dự kiến (không bắt buộc)" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brass-500 hover:bg-brass-400 text-olive-900 text-sm font-bold">Lưu vào Nhật ký Sáng kiến</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/50 p-4 pt-16">
+    <div class="bg-white dark:bg-olive-900 rounded-2xl max-w-lg w-full p-5 border border-stone-200 dark:border-olive-700 shadow-xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <input type="text" id="globalSearchInput" placeholder="Tìm nhanh kỹ năng, tình huống Z181, chế độ phép, thuật ngữ..." class="flex-1 px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm focus:outline-none focus:ring-2 focus:ring-olive-600">
+        <button type="button" data-close-modal="searchModal" class="text-stone-400 hover:text-stone-700 dark:hover:text-white text-lg font-bold px-2">×</button>
+      </div>
+      <div id="globalSearchResults" class="max-h-72 overflow-y-auto space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Safe Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-olive-900 rounded-2xl max-w-sm w-full p-5 border border-stone-200 dark:border-olive-700 shadow-xl space-y-4">
+      <h3 class="font-bold text-base text-olive-900 dark:text-white">Xác nhận thao tác</h3>
+      <p id="confirmModalMsg" class="text-xs sm:text-sm text-stone-600 dark:text-olive-200 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-close-modal="confirmModal" class="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-olive-700 text-xs font-semibold">Hủy</button>
+        <button type="button" id="confirmModalOkBtn" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">Xác nhận xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print / Monthly Summary Modal -->
+  <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 overflow-y-auto">
+    <div id="printModalContent" class="bg-white dark:bg-olive-900 rounded-2xl max-w-2xl w-full p-6 border border-stone-200 dark:border-olive-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-200 dark:border-olive-800 pb-3">
+        <div>
+          <h3 class="font-extrabold text-lg text-olive-900 dark:text-white">Báo Cáo Tổng Kết Cá Nhân — Thượng úy Z181</h3>
+          <p id="printDateLine" class="text-xs text-stone-500 dark:text-olive-300"></p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" id="copyPrintReportBtn" class="px-3 py-1.5 rounded-lg bg-brass-500 hover:bg-brass-400 text-olive-900 text-xs font-bold">Copy báo cáo</button>
+          <button type="button" id="doPrintBtn" class="px-3.5 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-xs font-semibold">In / Lưu PDF</button>
+          <button type="button" data-close-modal="printModal" class="text-stone-400 hover:text-stone-700 dark:hover:text-white text-lg font-bold px-1">×</button>
+        </div>
+      </div>
+      <div id="printSummaryBody" class="space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+
+  <!-- Profile Settings Modal -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-olive-900 rounded-2xl max-w-md w-full p-5 border border-stone-200 dark:border-olive-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-olive-900 dark:text-white">Hồ Sơ Sĩ Quan Cá Nhân (Tự Điền Mẫu Biểu)</h3>
+        <button type="button" data-close-modal="profileModal" class="text-stone-400 hover:text-stone-700 dark:hover:text-white text-lg font-bold px-1">×</button>
+      </div>
+      <form id="profileForm" class="space-y-3 text-xs">
+        <div>
+          <label for="profName" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Họ và tên</label>
+          <input type="text" id="profName" placeholder="Vd: Nguyễn Văn A" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+        </div>
+        <div>
+          <label for="profDept" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Phòng / Phân xưởng tại Z181</label>
+          <input type="text" id="profDept" placeholder="Vd: Phòng Kỹ thuật / Phân xưởng SMT" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="profRank" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Quân hàm hiện tại</label>
+            <select id="profRank" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+              <option value="Thiếu úy">Thiếu úy (4,20)</option>
+              <option value="Trung úy">Trung úy (4,60)</option>
+              <option value="Thượng úy" selected>Thượng úy (5,00)</option>
+              <option value="Đại úy">Đại úy (5,40)</option>
+              <option value="Thiếu tá">Thiếu tá (6,00)</option>
+              <option value="Trung tá">Trung tá (6,60)</option>
+              <option value="Thượng tá">Thượng tá (7,30)</option>
+              <option value="Đại tá">Đại tá (8,00)</option>
+            </select>
+          </div>
+          <div>
+            <label for="profBirthYear" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Năm sinh</label>
+            <input type="number" id="profBirthYear" min="1975" max="2008" placeholder="2000" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="profRole" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Chức vụ hiện tại</label>
+            <input type="text" id="profRole" placeholder="Vd: Trợ lý kỹ thuật" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+          </div>
+          <div>
+            <label for="profPromoMonth" class="block font-semibold text-stone-700 dark:text-olive-200 mb-1">Tháng phong quân hàm</label>
+            <input type="month" id="profPromoMonth" class="w-full px-3 py-2 rounded-xl border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-sm">
+          </div>
+        </div>
+        <div class="pt-2 border-t border-stone-200 dark:border-olive-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-olive-900 dark:text-brass-300 text-[11px] uppercase tracking-wider">Chính sách động (NĐ 161/2026 &amp; NQ 110/2025)</div>
+            <button type="button" id="resetPolicy2026Btn" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-olive-100 dark:bg-olive-800 text-olive-800 dark:text-brass-300 hover:bg-olive-200">Chuẩn 2026</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="polBaseUnit" class="block font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Lương cơ sở (VNĐ)</label>
+              <input type="number" id="polBaseUnit" step="10000" min="1000000" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-semibold">
+            </div>
+            <div>
+              <label for="polBhxhRate" class="block font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Tỷ lệ BHXH (%)</label>
+              <input type="number" id="polBhxhRate" step="0.5" min="0" max="20" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-semibold">
+            </div>
+            <div>
+              <label for="polPitSelf" class="block font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Giảm trừ bản thân (VNĐ)</label>
+              <input type="number" id="polPitSelf" step="500000" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-semibold">
+            </div>
+            <div>
+              <label for="polPitDep" class="block font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Giảm trừ NPT (VNĐ)</label>
+              <input type="number" id="polPitDep" step="200000" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950 text-xs font-semibold">
+            </div>
+              <div class="col-span-2 sm:col-span-2">
+                <label for="polPitMode" class="block text-[11px] font-semibold text-stone-600 dark:text-olive-300 mb-0.5">Biểu thuế TNCN lũy tiến</label>
+                <select id="polPitMode" class="w-full px-2 py-1.5 rounded-lg border border-stone-300 dark:border-olive-700 bg-white dark:bg-olive-950/60 text-xs font-semibold">
+                  <option value="7tier">7 bậc hiện hành (5–35%, mốc 5–80tr)</option>
+                  <option value="5tier">5 bậc đề xuất cải cách (5–35%, mốc 10–100tr)</option>
+                </select>
+              </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-stone-500 dark:text-olive-300">Thông tin chỉ lưu cục bộ trên trình duyệt, tự động đồng bộ toàn bộ mẫu biểu, công thức lương và chế độ hiển thị.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-olive-800 hover:bg-olive-700 text-white text-sm font-semibold">Lưu hồ sơ cá nhân</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 left-4 lg:left-auto lg:right-20 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-olive-900 text-white text-xs sm:text-sm font-medium shadow-lg border border-olive-700">
+    <i data-lucide="check-circle" class="w-4 h-4 text-brass-400"></i>
+    <span id="toastMsg">Đã lưu thay đổi</span>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/content_tech.js"></script>
+  <script src="js/content_career.js"></script>
+  <script src="js/content_life_finance.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/v11_modules.js"></script>
+  <script src="js/v12_modules.js"></script>
+</body>
+</html>
