@@ -1,27 +1,50 @@
-HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG "LA BÀN SĨ QUAN TRẺ — Z181 (v12.1)" TRÊN IPHONE
+HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG "LA BÀN SĨ QUAN TRẺ — Z181 (v12.3)" TRÊN IPHONE
 ==========================================================================
 
-PHIÊN BẢN v12.1 — NÂNG CẤP SÂU TOÀN DIỆN 4 GIAI ĐOẠN (100% NGOẠI TUYẾN):
-1. Giai đoạn 1 — Chuẩn hóa Pháp lý 2026 & Khử nhiễu Dữ liệu:
-   - Cập nhật chuẩn Lương cơ sở 2.530.000 đ (NĐ 161/2026/NĐ-CP) & Giảm trừ gia cảnh Thuế TNCN 15,5 triệu / 6,2 triệu (NQ 110/2025/UBTVQH15), kèm nút "Chuẩn 2026" 1 chạm trong Hồ sơ.
-   - Làm sạch 80 Flashcard kỹ thuật Z181 (0 thẻ trùng lặp) và sửa triệt để thuật toán lặp lại ngắt quãng (SRS).
-   - Tự động di chuyển dữ liệu người dùng từ v10 sang v12.1 không mất lịch sử.
-2. Giai đoạn 2 — Giáo trình Bỏ túi & Công cụ Hiện trường Z181:
-   - Mở rộng lên 12 chuyên đề kỹ thuật chiều sâu 4 phần (Bản chất, Công thức/Ngưỡng chuẩn, Tình huống Z181, Checklist trong ca) có bộ lọc chủ đề.
-   - Bổ sung 3 công cụ kỹ thuật chạy 100% offline: Tra cứu cấp nhạy ẩm MSL (J-STD-033), Cách điện PCB (IPC-2221 Clearance), Máy tính năng lực quy trình (Cpk · FPY · DPMO).
-   - Bổ sung Bảng thông số lò Reflow chuẩn (Sn63/Pb37 khí tài vs SAC305 lưỡng dụng) & 14 tình huống thực chiến 2 bước (thêm 2 tình huống hàng kinh tế lưỡng dụng).
-3. Giai đoạn 3 — Quản trị Sáng kiến, Nghiên cứu & Quy hoạch Cán bộ:
-   - Nâng cấp 15 câu hỏi phản biện Hội đồng Khoa học chia 3 tầng kèm kịch bản trả lời mẫu 45 giây & bẫy cần tránh.
-   - Thang tự chấm điểm hồ sơ Sáng kiến Sao Mai / TTST (100 điểm).
-   - Playbook Chuyển dịch Tư duy Quản lý cơ sở (4 trụ cột), Hướng dẫn viết bài báo IMRaD 5 bước và Ma trận Sẵn sàng Quy hoạch & Thăng quân hàm tự động.
-4. Giai đoạn 4 — Tài chính thực chiến VN & Đời sống Gia đình:
-   - Giáo án rèn luyện thể lực 8 tuần tự động nhắm đúng môn chưa đạt Giỏi.
-   - Quy trình chuyển tuyến BHYT thân nhân (BV 108/354/103), lịch tầm soát cha mẹ 55+/65+ & kịch bản trao đổi tài chính tiền hôn nhân.
-   - Bài toán Thuê vs Mua NOXH (cập nhật NĐ 100/2024/NĐ-CP) thêm chi phí cơ hội vốn trả trước & so sánh Tài sản ròng sau 5–10 năm.
-   - Mô phỏng Đầu tư có khấu trừ thuế/phí thực tế VN (~0,8%/năm + 0,1% thuế bán), Bear Market Playbook (-10% đến -40%) & Bảng thuế/phí các kênh đầu tư VN.
+NỘI DUNG HIỆN CÓ (v12.3):
+- 120 thẻ Flashcard tiếng Anh kỹ thuật (lặp lại ngắt quãng SRS, tối đa 20 thẻ mới/ngày).
+- 18 chuyên đề kỹ thuật bỏ túi (mỗi chuyên đề có 2 câu kiểm tra nhanh).
+- 20 tình huống xử lý công việc (14 tình huống nền tảng + 6 tình huống "vùng xám").
+- 15 câu hỏi phản biện Hội đồng sáng kiến, đồng hồ luyện thuyết trình 10 phút.
+- Công cụ kỹ thuật: bề rộng mạch & khoảng cách cách điện IPC-2221B (đủ cột B1–B4, A5–A7),
+  tra cứu MSL (J-STD-033), Cpk/FPY/DPMO, quy đổi dBm, giải mã điện trở SMD, profile reflow.
+- Tài chính: chia lương, ngân sách, mục tiêu lớn, thuê/mua nhà, mô phỏng đầu tư, tài sản ròng.
 
-CÁCH CÀI ĐẶT TRÊN IPHONE (SAFARI PWA 100% OFFLINE):
-1. Giải nén "la_ban_z181_ios_pwa_v12.1.zip" và tải lên máy chủ HTTPS cá nhân (GitHub Pages / Cloudflare Pages / Netlify).
-2. Mở đường dẫn bằng trình duyệt Safari trên iPhone.
-3. Nhấn nút Chia sẻ (Share) ở thanh dưới cùng → chọn "Thêm vào MH chính" (Add to Home Screen).
-4. Mở biểu tượng "La Bàn Z181" từ màn hình chính — ứng dụng tự động lưu đệm toàn bộ (sw.js v12.1) để chạy mượt 100% không cần mạng.
+NHỮNG THAY ĐỔI CHÍNH CỦA v12.3 (so với v12.2):
+1. Thuế TNCN dùng biểu 5 bậc theo Luật Thuế TNCN số 109/2025/QH15 (5/10/20/30/35%,
+   mốc 10/30/60/100 triệu) làm mặc định; biểu 7 bậc cũ chỉ còn để đối chiếu.
+2. Mẫu biểu KHÔNG còn tự chèn số liệu ví dụ khi bỏ trống — ô trống hiện [CẦN ĐIỀN: …].
+3. Khoảng cách cách điện ở độ cao > 3.050 m dùng đúng cột B3 của IPC-2221B (bản cũ nhân ×1,48,
+   cho kết quả nhỏ hơn chuẩn nhiều lần). Bỏ hệ số creepage tự đặt.
+4. Bản mới không còn chèn dữ liệu mẫu (tài sản ròng, minh chứng, sáng kiến…) vào hồ sơ.
+   Nếu đang dùng bản cũ, ứng dụng sẽ phát hiện dữ liệu mẫu và hỏi bạn có muốn gỡ không.
+   Mốc tài sản ròng nay có nút Xóa.
+5. In / lưu PDF khi đang bật chế độ tối không còn mất chữ.
+6. Sửa nhãn SRS, cấp hiệu cấp tá (2 vạch), quy đổi dBm xuống nW/pW, đồng hồ bảo vệ chạy đúng
+   khi khóa màn hình, máy tính phép tách phép việc riêng, mục tiêu tài chính xét cộng dồn,
+   xáo thứ tự đáp án tình huống/câu hỏi, cập nhật service worker theo từng phiên bản trọn gói.
+
+CÁCH CÀI ĐẶT TRÊN IPHONE (SAFARI, CHẠY NGOẠI TUYẾN):
+1. Giải nén "la_ban_z181_ios_pwa_v12.3.zip".
+2. Đưa thư mục lên một máy chủ HTTPS RIÊNG TƯ (xem mục Bảo mật bên dưới). Service worker chỉ
+   hoạt động trên https:// hoặc localhost.
+3. Mở đường dẫn bằng Safari trên iPhone.
+4. Nhấn nút Chia sẻ (Share) → "Thêm vào MH chính" (Add to Home Screen).
+5. Mở biểu tượng "La Bàn Z181" — lần đầu cần mạng để lưu đệm toàn bộ tệp, sau đó chạy không cần mạng.
+6. Khi cập nhật bản mới: mở ứng dụng khi có mạng, đợi thông báo "Đã tải bản cập nhật", rồi đóng
+   hẳn và mở lại.
+
+BẢO MẬT THÔNG TIN (ĐỌC KỸ):
+- KHÔNG đưa ứng dụng lên trang công khai ai cũng truy cập được (GitHub Pages công khai, Netlify
+  công khai…). Ưu tiên: kho riêng tư có xác thực, hoặc máy chủ nội bộ/cá nhân có mật khẩu.
+- Dữ liệu bạn nhập chỉ lưu trong bộ nhớ Safari trên chính máy (localStorage), không gửi đi đâu.
+  Tệp sao lưu JSON chứa toàn bộ dữ liệu cá nhân — cất giữ cẩn thận, không gửi qua mạng xã hội.
+- Không nhập vào điện thoại cá nhân: tên/số hiệu khí tài, số lô, số liệu sản xuất, kết quả thử
+  nghiệm hay bất kỳ thông tin nào thuộc danh mục bí mật. Mẫu biểu chỉ dùng để soạn khung; điền
+  chi tiết trên máy tính nội bộ theo quy định của đơn vị.
+- Bật "Chế độ riêng tư" (biểu tượng con mắt) để làm mờ số tiền khi dùng nơi đông người.
+- "Đặt lại dữ liệu" xóa toàn bộ dữ liệu của ứng dụng (kể cả dữ liệu các bản cũ còn trong máy).
+
+LƯU Ý VỀ SỐ LIỆU:
+Các con số pháp lý (lương, thuế, ngày phép, BHXH) và kỹ thuật chỉ mang tính tham khảo, cập nhật
+đến 12/2026. Căn cứ cuối cùng là văn bản gốc và hướng dẫn của cơ quan, đơn vị.

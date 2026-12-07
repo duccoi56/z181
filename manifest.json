@@ -1,23 +1,19 @@
 {
-  "name": "La Bàn Sĩ Quan Trẻ — Z181 (v12.2)",
+  "name": "La Bàn Sĩ Quan Trẻ — Z181 (v12.4)",
   "short_name": "La Bàn Z181",
-  "description": "Hệ thống quản trị kỹ năng sống, kỹ thuật Z181 chuyên sâu (SMT, Quang điện tử EOP, RF, PyVISA, SPC), lộ trình thăng tiến và tài chính cho Sĩ quan trẻ — chạy 100% ngoại tuyến.",
+  "description": "Sổ tay cá nhân cho sĩ quan trẻ: kỹ năng sống, công cụ kỹ thuật điện tử (SMT, IPC, RF, SPC), lộ trình thăng tiến và tài chính — chạy ngoại tuyến, dữ liệu lưu trên máy.",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
+  "lang": "vi",
   "background_color": "#142921",
   "theme_color": "#142921",
   "icons": [
-    {
-      "src": "icon-180.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
