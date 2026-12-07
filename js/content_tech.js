@@ -334,7 +334,7 @@ const MICRO_LIBRARY = [
     summary: 'Nắm vững các thông số cốt lõi của trái tim khí tài nhìn đêm và quy trình lắp ráp sạch chống suy giảm chất lượng ảnh.',
     core: 'Ống khuếch đại ánh sáng yếu (Image Intensifier Tube — EOP) chuyển photon ánh sáng sao/trăng cực yếu thành electron tại Photocathode, nhân hàng chục nghìn lần qua tấm vi kênh (MCP — Microchannel Plate) rồi đập lên màn huỳnh quang (Phosphor Screen) tạo ảnh rõ nét. Ba chỉ tiêu quyết định đẳng cấp ống EOP là Độ phân giải (Resolution, đơn vị lp/mm), Tỷ số tín hiệu/nhiễu (SNR), và Halo (vầng sáng quanh nguồn sáng điểm).',
     formula: 'Chỉ số phẩm chất tổng hợp: FOM = Resolution (lp/mm) × SNR (ví dụ: 64 lp/mm × 25 = 1.600). Ngoài ra phải kiểm soát chặt kích thước/vị trí đốm đen (Dark Spots) phân theo 3 vùng tâm (Zone 1–2–3) — Zone 1 (vòng tròn tâm ngắm) gần như không chấp nhận đốm lớn.',
-    z181Case: 'Trong đợt lắp cụm kính nhìn đêm tại phân xưởng quang điện tử, một số ống bị mờ nhẹ sau 30 ngày lưu kho. Truy vết phát hiện keo cố định vòng đệm chưa sấy đúng chu kỳ gây thoát khí (Outgassing) bám lên bề mặt thấu kính thị kính. Chuyển sang keo đạt chuẩn Low-Outgassing (ASTM E595) và nạp khí Nitơ khô đã triệt tiêu hoàn toàn hiện tượng này.',
+    z181Case: 'Giả định: khi lắp một cụm quang học, một số ống bị mờ nhẹ sau 30 ngày lưu kho. Truy vết phát hiện keo cố định vòng đệm chưa sấy đúng chu kỳ gây thoát khí (Outgassing) bám lên bề mặt thấu kính thị kính. Chuyển sang keo đạt chuẩn Low-Outgassing (ASTM E595) và nạp khí Nitơ khô đã triệt tiêu hoàn toàn hiện tượng này.',
     checklist: [
       'Tuyệt đối không cấp nguồn bật thử ống EOP ngoài môi trường ánh sáng mạnh khi chưa đóng nắp lọc giảm sáng (Pinhole Cap).',
       'Kiểm tra bản đồ đốm đen (Spot Spec Sheet) theo 3 vùng Zone 1–2–3 và thông số FOM trước khi ghép vào thân kính.',
@@ -385,8 +385,8 @@ const MICRO_LIBRARY = [
   {
     id: 'ml15', tag: 'Mạch nguồn / RF / Nhúng', readTime: '5 phút',
     title: 'Đo Kiểm RF Thực Chiến: S11, S21, VSWR & An Toàn Máy VNA / Spectrum',
-    summary: 'Đọc đúng tham số tán xạ (S-parameters) cho mạch cao tần/Anti-UAV và bảo vệ tuyệt đối máy đo RF đắt tiền.',
-    core: 'Trong thiết kế và nghiệm thu mạch cao tần, bộ lọc, anten hay cụm chế áp UAV, hai tham số quan trọng nhất là S11 (Return Loss — tổn hao phản xạ, đánh giá mức độ phối hợp trở kháng 50 Ω) và S21 (Insertion Loss / Gain — suy hao chèn hoặc độ lợi truyền qua). S11 càng âm (ví dụ -15 dB, -20 dB) nghĩa là năng lượng phản xạ về nguồn càng ít, mạch phối hợp càng tốt.',
+    summary: 'Đọc đúng tham số tán xạ (S-parameters) cho mạch cao tần và bảo vệ tuyệt đối máy đo RF đắt tiền.',
+    core: 'Trong thiết kế và nghiệm thu mạch cao tần, bộ lọc hay anten, hai tham số quan trọng nhất là S11 (Return Loss — tổn hao phản xạ, đánh giá mức độ phối hợp trở kháng 50 Ω) và S21 (Insertion Loss / Gain — suy hao chèn hoặc độ lợi truyền qua). S11 càng âm (ví dụ -15 dB, -20 dB) nghĩa là năng lượng phản xạ về nguồn càng ít, mạch phối hợp càng tốt.',
     formula: 'Mốc quy đổi nhanh: S11 = -10 dB → VSWR ≈ 1,92 (phản xạ 10% công suất — ngưỡng tối thiểu); S11 = -14 dB → VSWR ≈ 1,50 (phản xạ 4% — chuẩn tốt); S11 = -20 dB → VSWR ≈ 1,22 (phản xạ 1% — rất tốt). Công thức: VSWR = (1 + |Γ|) / (1 - |Γ|) với |Γ| = 10^(S11/20).',
     z181Case: 'Một kỹ sư mới đo công suất bộ khuếch đại RF 10W (+40 dBm) bằng máy Spectrum Analyzer (ngưỡng chịu tối đa đầu vào +30 dBm) nhưng quên lắp bộ suy hao (Attenuator) và bộ chặn DC (DC Block), suýt làm cháy tầng trộn đầu vào trị giá hàng trăm triệu. Quy chuẩn xưởng: luôn tính toán công suất đỉnh + gắn cố định Attenuator 20–30 dB công suất lớn trước khi bật nguồn phát.',
     checklist: [
@@ -467,9 +467,9 @@ const MICRO_LIBRARY = [
     id: 'ml18', tag: 'Quang điện tử', readTime: '5 phút',
     title: 'Gốm Áp Điện, Triệt Tiêu Thị Sai & Độ Bền Cơ–Quang (MIL-STD-810H)',
     summary: 'Đảm bảo cụm cơ khí chính xác, thấu kính và cảm biến áp điện giữ vững độ đồng trục sau rung xóc và va đập.',
-    core: 'Khí tài quang–điện tử và cụm cảm biến gốm áp điện (Piezoelectric) tại Z181 phải chịu gia tốc giật, rung xóc vận chuyển (MIL-STD-810H Method 514.8) và va đập cơ học (Method 516.8). Chỉ cần một thấu kính xê dịch 0,02 mm hoặc ren ốc tự nới lỏng sẽ làm lệch trục ngắm (Boresight Shift) hoặc phát sinh sai số thị sai (Parallax Error).',
+    core: 'Thiết bị quang–điện tử và cụm cảm biến gốm áp điện (Piezoelectric) phải chịu gia tốc giật, rung xóc vận chuyển (MIL-STD-810H Method 514.8) và va đập cơ học (Method 516.8). Chỉ cần một thấu kính xê dịch 0,02 mm hoặc ren ốc tự nới lỏng sẽ làm lệch trục ngắm (Boresight Shift) hoặc phát sinh sai số thị sai (Parallax Error).',
     formula: '3 nguyên tắc lắp ghép cơ–quang quân sự: (1) Siết ốc theo trình tự chéo đối xứng bằng tô-vít lực (Torque Driver) để không tạo ứng suất làm méo thấu kính; (2) Dùng keo khóa ren chuyên dụng (Threadlocker như Loctite 243/222) và chấm sơn niêm phong (Torque Seal) 100% ốc định vị; (3) Với gốm áp điện, tuyệt đối không gia nhiệt hàn quá điểm Curie (thường 150–300°C) làm mất tính áp điện (Depolarization).',
-    z181Case: 'Cụm kính ngắm sau thử rung 3 trục bị lệch điểm ngắm 1,2 MOA vượt ngưỡng cho phép. Kiểm tra phát hiện 2 vít hãm vòng giữ thấu kính không được tẩy dầu mỡ trước khi nhỏ keo khóa ren nên keo không bám dính. Bổ sung bước vệ sinh ren bằng IPA + sơn niêm phong giúp 100% mẫu vượt qua bài thử rung MIL-STD-810H.',
+    z181Case: 'Giả định: một cụm quang học sau thử rung 3 trục bị lệch điểm ngắm 1,2 MOA vượt ngưỡng cho phép. Kiểm tra phát hiện 2 vít hãm vòng giữ thấu kính không được tẩy dầu mỡ trước khi nhỏ keo khóa ren nên keo không bám dính. Bổ sung bước vệ sinh ren bằng IPA + sơn niêm phong giúp 100% mẫu vượt qua bài thử rung MIL-STD-810H.',
     checklist: [
       'Luôn tẩy sạch dầu gia công trên ren vít bằng cồn IPA trước khi tra keo khóa ren và chấm vạch sơn niêm phong kiểm tra lỏng.',
       'Kiểm tra độ lệch trục quang (Boresight) trên ống chuẩn trực (Collimator) cả TRƯỚC và SAU thử nghiệm rung xóc/sốc nhiệt.',
@@ -502,7 +502,7 @@ const DATASHEET_PHRASES = [
   { cat: 'Đọc Datasheet', en: 'Moisture Sensitivity Level 3 — 168 hours floor life at ≤30°C / 60% RH.', vi: 'Độ nhạy ẩm cấp 3 — thời gian phơi ngoài không khí tối đa 168 giờ trước khi phải sấy nướng lại.' },
   { cat: 'Báo lỗi / QA', en: 'Root cause was traced to excessive solder paste volume (+22%) caused by stencil under-wipe interval.', vi: 'Nguyên nhân gốc được truy ra là thể tích kem hàn thừa (+22%) do chu kỳ lau mặt dưới stencil quá thưa.' },
   { cat: 'Báo lỗi / QA', en: '100% of suspect lot #2026-04 has been quarantined for X-ray screening (D3 Containment).', vi: '100% lô hàng nghi ngờ #2026-04 đã được cách ly để sàng lọc bằng X-ray (Khoanh vùng D3).' },
-  { cat: 'Báo lỗi / QA', en: 'No anomaly observed after 10 thermal shock cycles (-10°C to +55°C) per MIL-STD-810H.', vi: 'Không phát hiện bất thường sau 10 chu kỳ sốc nhiệt (-10°C đến +55°C) theo tiêu chuẩn MIL-STD-810H.' },
+  { cat: 'Báo lỗi / QA', en: 'No anomaly observed after 10 thermal cycles (-10°C to +55°C) per the approved test procedure.', vi: 'Không phát hiện bất thường sau 10 chu kỳ nhiệt (-10°C đến +55°C) theo quy trình thử nghiệm đã được phê duyệt.' },
   { cat: 'Báo lỗi / QA', en: 'Please provide CoC/CoA and lot traceability data for the incoming IC shipment.', vi: 'Đề nghị cung cấp giấy chứng nhận hợp chuẩn (CoC/CoA) và dữ liệu truy xuất lô cho đợt nhập IC.' },
   { cat: 'Quang / RF', en: 'Measured return loss (S11) is better than -16 dB across the operating band (VSWR < 1.38).', vi: 'Tổn hao phản xạ S11 đo được tốt hơn -16 dB trên toàn băng tần làm việc (VSWR < 1,38).' },
   { cat: 'Quang / RF', en: 'Optical assembly passed nitrogen purge leak test with zero condensation at -10°C.', vi: 'Cụm quang học đã vượt qua bài thử độ kín nạp khí Nitơ, không đọng sương ở -10°C.' }
@@ -523,8 +523,8 @@ const SMT_FAULTS = [
 ];
 
 const REFLOW_PROFILES = [
-  { zone: '1. Gia nhiệt (Pre-heat)', snpb: '25°C → 150°C (1,5–2,5°C/s)', sac305: '25°C → 150°C (1,5–2,5°C/s)', note: 'Tránh tăng > 3°C/s gây sốc nhiệt tụ gốm MLCC và bắn bi thiếc.' },
-  { zone: '2. Ngâm nhiệt (Soak)', snpb: '150°C → 183°C (60–90 giây)', sac305: '150°C → 200°C (60–120 giây)', note: 'Cân bằng nhiệt giữa IC lớn và linh kiện nhỏ, kích hoạt flux làm sạch oxit.' },
+  { zone: '1. Gia nhiệt (Pre-heat)', snpb: '25°C → 100°C (1,5–2,5°C/s)', sac305: '25°C → 150°C (1,5–2,5°C/s)', note: 'Tránh tăng > 3°C/s gây sốc nhiệt tụ gốm MLCC và bắn bi thiếc.' },
+  { zone: '2. Ngâm nhiệt (Soak)', snpb: '100°C → 150°C (60–120 giây)', sac305: '150°C → 200°C (60–120 giây)', note: 'Cân bằng nhiệt giữa IC lớn và linh kiện nhỏ, kích hoạt flux làm sạch oxit. Mốc theo J-STD-020; profile thực tế lấy theo datasheet kem hàn.' },
   { zone: '3. Nhiệt đỉnh (Peak Temp)', snpb: '210°C – 225°C (Điểm chảy 183°C)', sac305: '235°C – 248°C (Điểm chảy 217°C)', note: 'Ưu tiên Sn63/Pb37 cho khí tài quân sự để chống râu thiếc (Tin Whiskers).' },
   { zone: '4. Thời gian chảy (TAL)', snpb: '45 – 75 giây (>183°C)', sac305: '45 – 75 giây (>217°C)', note: 'Quá ngắn gây hàn nguội; quá dài làm dày lớp liên kim IMC giòn mối hàn.' },
   { zone: '5. Làm nguội (Cooling)', snpb: '2 – 4°C/giây', sac305: '2 – 4°C/giây', note: 'Làm nguội nhanh vừa phải tạo cấu trúc hạt mịn, mối hàn sáng bóng.' }
@@ -542,18 +542,31 @@ const MSL_TABLE = {
   '6':  { floor: 'Bắt buộc sấy trước khi hàn (TOL ghi trên nhãn)', bake125: 'Theo nhãn hãng (thường 24–48 giờ)', bake90: 'Theo nhãn hãng', rule: 'Không dùng trực tiếp từ túi — luôn sấy nướng xong mới đưa lên máy gắp.' }
 };
 
-// ==================== IPC-2221 CLEARANCE TABLE (mm, Table 6-1) ====================
+// ==================== IPC-2221B CLEARANCE TABLE (mm, Table 6-1 Electrical Conductor Spacing) ====================
+// Cột: B1 lớp trong · B2 ngoài trần ≤3050 m · B3 ngoài trần >3050 m · B4 ngoài phủ polymer vĩnh viễn (bo trần, mọi độ cao)
+//      A5 ngoài phủ conformal trên bo đã lắp ráp · A6 chân/đầu cực linh kiện trần · A7 chân/đầu cực linh kiện có phủ conformal
+// >500 V: giá trị hàng 301–500 V + (V − 500) × hệ số mm/V của hàng cuối (perV).
 const IPC_CLEARANCE_TABLE = [
-  { maxV: 15,  internal: 0.05, extUncoated: 0.10, extCoated: 0.05 },
-  { maxV: 30,  internal: 0.05, extUncoated: 0.10, extCoated: 0.05 },
-  { maxV: 50,  internal: 0.10, extUncoated: 0.60, extCoated: 0.13 },
-  { maxV: 100, internal: 0.10, extUncoated: 0.60, extCoated: 0.13 },
-  { maxV: 150, internal: 0.20, extUncoated: 0.60, extCoated: 0.40 },
-  { maxV: 170, internal: 0.20, extUncoated: 1.25, extCoated: 0.40 },
-  { maxV: 250, internal: 0.20, extUncoated: 1.25, extCoated: 0.40 },
-  { maxV: 300, internal: 0.20, extUncoated: 1.25, extCoated: 0.40 },
-  { maxV: 500, internal: 0.25, extUncoated: 2.50, extCoated: 0.80 }
+  { maxV: 15,  B1: 0.05, B2: 0.10, B3: 0.10, B4: 0.05, A5: 0.13, A6: 0.13, A7: 0.13 },
+  { maxV: 30,  B1: 0.05, B2: 0.10, B3: 0.10, B4: 0.05, A5: 0.13, A6: 0.25, A7: 0.13 },
+  { maxV: 50,  B1: 0.10, B2: 0.60, B3: 0.60, B4: 0.13, A5: 0.13, A6: 0.40, A7: 0.13 },
+  { maxV: 100, B1: 0.10, B2: 0.60, B3: 1.50, B4: 0.13, A5: 0.13, A6: 0.50, A7: 0.13 },
+  { maxV: 150, B1: 0.20, B2: 0.60, B3: 3.20, B4: 0.40, A5: 0.40, A6: 0.80, A7: 0.40 },
+  { maxV: 170, B1: 0.20, B2: 1.25, B3: 3.20, B4: 0.40, A5: 0.40, A6: 0.80, A7: 0.40 },
+  { maxV: 250, B1: 0.20, B2: 1.25, B3: 6.40, B4: 0.40, A5: 0.40, A6: 0.80, A7: 0.40 },
+  { maxV: 300, B1: 0.20, B2: 1.25, B3: 12.50, B4: 0.40, A5: 0.40, A6: 0.80, A7: 0.80 },
+  { maxV: 500, B1: 0.25, B2: 2.50, B3: 12.50, B4: 0.80, A5: 0.80, A6: 1.50, A7: 0.80 }
 ];
+const IPC_CLEARANCE_PER_V = { B1: 0.0025, B2: 0.005, B3: 0.025, B4: 0.00305, A5: 0.00305, A6: 0.00305, A7: 0.00305 };
+const IPC_CLEARANCE_LABELS = {
+  B1: 'B1 — Lớp trong (Internal)',
+  B2: 'B2 — Ngoài, đồng trần, ≤ 3.050 m',
+  B3: 'B3 — Ngoài, đồng trần, > 3.050 m',
+  B4: 'B4 — Ngoài, phủ polymer vĩnh viễn (bo trần)',
+  A5: 'A5 — Ngoài, phủ Conformal trên bo đã lắp',
+  A6: 'A6 — Chân/đầu cực linh kiện, không phủ',
+  A7: 'A7 — Chân/đầu cực linh kiện, có phủ Conformal'
+};
 
 const KCS_STEPS = [
   { id: 'kcs1', text: 'Kiểm tra 100% tem & giấy chứng nhận hiệu chuẩn còn hạn của máy đo (Oscilloscope, nguồn chuẩn, đo công suất quang).' },

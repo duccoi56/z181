@@ -1,4 +1,4 @@
-// La Bàn Sĩ Quan Trẻ — Z181 (v10) · Application Engine & UI Controllers
+// La Bàn Sĩ Quan Trẻ — Z181 (lõi từ v10, cập nhật v12.3) · Application Engine & UI Controllers
 let state = loadState();
     let radarChartInstance = null;
     let budgetChartInstance = null;
@@ -62,6 +62,20 @@ let state = loadState();
       return Number.isFinite(n) ? n : fallback;
     }
 
+    // v12.3: thời gian chạy nhập dạng phút:giây ("14:30") hoặc phút thập phân ("14,5") → trả về phút thập phân
+    function parseRunMinutes(val, fallback) {
+      const t = String(val ?? '').trim().replace(',', '.');
+      if (!t) return fallback;
+      const m = t.match(/^(\d{1,2})\s*[:'’]\s*(\d{1,2})$/);
+      if (m) return Number(m[1]) + Math.min(59, Number(m[2])) / 60;
+      const n = Number(t);
+      return Number.isFinite(n) && n > 0 ? n : fallback;
+    }
+    function fmtMinSec(minutes) {
+      const total = Math.round((Number(minutes) || 0) * 60);
+      return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+    }
+
     function setInputIfNotFocused(elOrId, val) {
       const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
       if (el && document.activeElement !== el) el.value = val;
@@ -75,19 +89,54 @@ let state = loadState();
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    // v12.3: làm sạch dữ liệu nhập từ tệp JSON/bản cũ (ép kiểu số, ngày đúng định dạng, id an toàn)
+    function sanitizeStateArrays(p) {
+      const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}(-\d{2})?$/.test(v);
+      const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+      const sid = v => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 64) || ('id_' + Math.random().toString(36).slice(2, 9));
+      const arr = k => (Array.isArray(p[k]) ? p[k].filter(x => x && typeof x === 'object') : p[k]);
+      ['expenses', 'deposits', 'dcaLogs', 'fitnessLogs', 'evidences', 'innovations', 'bigGoals', 'investJournal', 'weeklyReviews', 'habits', 'customFlashcards'].forEach(k => {
+        if (Array.isArray(p[k])) p[k] = arr(k);
+      });
+      (p.expenses || []).forEach(e => { e.id = sid(e.id); e.amount = num(e.amount); if (!isDate(e.date)) e.date = getTodayKey(); });
+      (p.deposits || []).forEach(d => { d.id = sid(d.id); d.amount = num(d.amount); d.rate = num(d.rate); if (!isDate(d.maturity)) d.maturity = ''; });
+      (p.dcaLogs || []).forEach(l => { l.id = sid(l.id); l.qty = num(l.qty); l.costTr = num(l.costTr); if (!isDate(l.date)) l.date = getTodayKey(); });
+      (p.fitnessLogs || []).forEach(l => { ['r100', 'r3000', 'pull', 'swim'].forEach(f => { l[f] = num(l[f]); }); if (!isDate(l.date)) l.date = getTodayKey(); l.overall = String(l.overall || ''); });
+      ['evidences', 'innovations', 'bigGoals', 'investJournal', 'weeklyReviews', 'habits', 'customFlashcards'].forEach(k => (p[k] || []).forEach(x => { x.id = sid(x.id); }));
+      (p.bigGoals || []).forEach(g => { g.targetTr = num(g.targetTr); g.savedTr = num(g.savedTr); g.months = num(g.months); });
+      if (Array.isArray(p.netWorthHistory)) p.netWorthHistory = p.netWorthHistory.filter(x => x && typeof x === 'object').map(x => ({ label: String(x.label || '').slice(0, 40), assets: num(x.assets), debt: num(x.debt) }));
+      return p;
+    }
+
     function normalizeState(parsed, isMigration) {
       if (!parsed || typeof parsed !== 'object') return deepClone(DEFAULT_STATE);
+      parsed = sanitizeStateArrays({ ...parsed });
       const base = deepClone(DEFAULT_STATE);
       const pol = { ...base.policy, ...(parsed.policy || {}) };
-      if (isMigration) {
+      const needRev3 = (Number(parsed.dataRev) || 0) < 3;
+      if (isMigration || needRev3) {
         if (Number(pol.pitSelf) === 11000000) pol.pitSelf = PIT_SELF_DEFAULT;
         if (Number(pol.pitDep) === 4400000) pol.pitDep = PIT_DEP_DEFAULT;
+      }
+      const migBudget = { ...base.budget, ...(parsed.budget || {}) };
+      if (needRev3) {
+        // v12.3: biểu 7 bậc từng là mặc định sai → chuyển sang 5 bậc theo Luật 109/2025/QH15
+        if (pol.pitMode !== '5tier') pol.pitMode = '5tier';
+        // Lương cơ sở cũ (2,34 tr) → 2,53 tr (NĐ 161/2026), chỉ tự tính lại lương nếu đang là giá trị tự tính
+        const oldUnit = Number(pol.baseSalaryUnit) || 0;
+        if (oldUnit && oldUnit < BASE_SALARY_UNIT_DEFAULT && [2340000, 1800000, 1490000].includes(oldUnit)) {
+          const coeff = Number(migBudget.rankCoeff) || 0;
+          if (coeff && Math.abs((Number(migBudget.baseSalary) || 0) - Math.round(coeff * oldUnit)) < 1000) {
+            migBudget.baseSalary = Math.round(coeff * BASE_SALARY_UNIT_DEFAULT);
+          }
+          pol.baseSalaryUnit = BASE_SALARY_UNIT_DEFAULT;
+        }
       }
       return {
         ...base,
         ...parsed,
         radarScores: { ...base.radarScores, ...(parsed.radarScores || {}) },
-        budget: { ...base.budget, ...(parsed.budget || {}) },
+        budget: migBudget,
         invest: { ...base.invest, ...(parsed.invest || {}) },
         careerChecklist: { ...base.careerChecklist, ...(parsed.careerChecklist || {}) },
         policy: pol,
@@ -115,10 +164,10 @@ let state = loadState();
         familyPlan: { ...base.familyPlan, ...(parsed.familyPlan || {}) },
         deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
         dcaLogs: Array.isArray(parsed.dcaLogs) ? parsed.dcaLogs : [],
-        evidences: Array.isArray(parsed.evidences) ? parsed.evidences : deepClone(DEFAULT_STATE.evidences),
+        evidences: Array.isArray(parsed.evidences) ? parsed.evidences : [],
         privacyMode: !!parsed.privacyMode,
         lastHabitDate: parsed.lastHabitDate || '',
-        selectedExpenseMonth: parsed.selectedExpenseMonth || '',
+        selectedExpenseMonth: (typeof parsed.selectedExpenseMonth === 'string' && /^\d{4}-\d{2}$/.test(parsed.selectedExpenseMonth)) ? parsed.selectedExpenseMonth : '',
         scamChecks: (parsed.scamChecks && typeof parsed.scamChecks === 'object') ? parsed.scamChecks : {},
         customFlashcards: Array.isArray(parsed.customFlashcards) ? parsed.customFlashcards : [],
         rentBuy: { ...base.rentBuy, ...(parsed.rentBuy || {}) },
@@ -131,11 +180,14 @@ let state = loadState();
         lumpSum: { ...base.lumpSum, ...(parsed.lumpSum || {}) },
         profile: { ...base.profile, ...(parsed.profile || {}) },
         weeklyReviews: Array.isArray(parsed.weeklyReviews) ? parsed.weeklyReviews : [],
-        netWorthHistory: Array.isArray(parsed.netWorthHistory) && parsed.netWorthHistory.length ? parsed.netWorthHistory : deepClone(DEFAULT_STATE.netWorthHistory),
-        habits: Array.isArray(parsed.habits) && parsed.habits.length > 0 ? parsed.habits : deepClone(DEFAULT_STATE.habits),
-        innovations: Array.isArray(parsed.innovations) ? parsed.innovations : deepClone(DEFAULT_STATE.innovations),
+        // v12.3: danh sách rỗng là lựa chọn của người dùng → không nạp lại dữ liệu mẫu
+        netWorthHistory: Array.isArray(parsed.netWorthHistory) ? parsed.netWorthHistory : [],
+        habits: Array.isArray(parsed.habits) ? parsed.habits : deepClone(DEFAULT_STATE.habits),
+        innovations: Array.isArray(parsed.innovations) ? parsed.innovations : [],
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-        bigGoals: Array.isArray(parsed.bigGoals) ? parsed.bigGoals : deepClone(DEFAULT_STATE.bigGoals)
+        bigGoals: Array.isArray(parsed.bigGoals) ? parsed.bigGoals : [],
+        dataRev: 3,
+        demoDismissed: !!parsed.demoDismissed
       };
     }
 
@@ -144,7 +196,9 @@ let state = loadState();
         const hasCurrent = !!localStorage.getItem(STORAGE_KEY);
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('z181_officer_compass_v11') || localStorage.getItem('z181_officer_compass_v10') || localStorage.getItem('z181_officer_compass_v9') || localStorage.getItem('z181_officer_compass_v8') || localStorage.getItem('z181_officer_compass_v7') || localStorage.getItem('z181_officer_compass_v6') || localStorage.getItem('z181_officer_compass_v5') || localStorage.getItem('z181_officer_compass_v4') || localStorage.getItem('z181_officer_compass_v3') || localStorage.getItem('z181_officer_compass_v2') || localStorage.getItem('z181_officer_compass_v1');
         if (!raw) return deepClone(DEFAULT_STATE);
-        return normalizeState(JSON.parse(raw), !hasCurrent);
+        const loaded = normalizeState(JSON.parse(raw), !hasCurrent);
+        loaded.selectedExpenseMonth = '';
+        return loaded;
       } catch (e) {
         return deepClone(DEFAULT_STATE);
       }
@@ -204,7 +258,7 @@ let state = loadState();
     function formatShortMillion(numVnd) {
       const safe = Number.isFinite(Number(numVnd)) ? Number(numVnd) : 0;
       const tr = safe / 1000000;
-      if (tr >= 1000) return (tr / 1000).toFixed(2).replace('.', ',') + ' tỷ';
+      if (Math.abs(tr) >= 1000) return (tr / 1000).toFixed(2).replace('.', ',') + ' tỷ';
       return tr.toFixed(2).replace('.', ',') + ' tr';
     }
 
@@ -264,7 +318,7 @@ let state = loadState();
           state = normalizeState(parsed, false);
           window._lastLoadedTpl = null;
           const pitModeEl = document.getElementById('polPitMode');
-          if (pitModeEl) pitModeEl.value = (state.policy && state.policy.pitMode) || '7tier';
+          if (pitModeEl) pitModeEl.value = (state.policy && state.policy.pitMode) || '5tier';
           saveState();
           renderAll();
           showToast('Đã khôi phục dữ liệu thành công');
@@ -278,13 +332,12 @@ let state = loadState();
     // ==================== SALARY MATH ====================
     function calcVietnamPit(taxableIncome) {
       if (taxableIncome <= 0) return 0;
+      // Biểu lũy tiến 5 bậc — Luật Thuế TNCN số 109/2025/QH15 (kỳ tính thuế 2026)
       const brackets = [
-        [5000000, 0.05],
-        [10000000, 0.10],
-        [18000000, 0.15],
-        [32000000, 0.20],
-        [52000000, 0.25],
-        [80000000, 0.30],
+        [10000000, 0.05],
+        [30000000, 0.10],
+        [60000000, 0.20],
+        [100000000, 0.30],
         [Infinity, 0.35]
       ];
       let tax = 0, prev = 0;
@@ -397,7 +450,7 @@ let state = loadState();
     function computeStreak() {
       let streak = 0;
       const today = new Date();
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 3650; i++) {
         const d = new Date(today);
         d.setDate(today.getDate() - i);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -770,7 +823,7 @@ let state = loadState();
 
     function copyTextSafe(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Đã copy mẫu biểu vào bộ nhớ tạm')).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast('Đã copy vào bộ nhớ tạm')).catch(() => fallbackCopy(text));
       } else {
         fallbackCopy(text);
       }
@@ -783,7 +836,7 @@ let state = loadState();
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); showToast('Đã copy mẫu biểu vào bộ nhớ tạm'); } catch (e) { showToast('Không thể copy tự động'); }
+      try { document.execCommand('copy'); showToast('Đã copy vào bộ nhớ tạm'); } catch (e) { showToast('Không thể copy tự động'); }
       ta.remove();
     }
 
@@ -791,26 +844,50 @@ let state = loadState();
       return [...FLASHCARDS, ...(state.customFlashcards || [])];
     }
 
-    function isCardDue(cardId) {
+    // v12.3: giới hạn thẻ MỚI mỗi ngày để không dồn cả bộ 120 thẻ vào ngày đầu
+    const FC_NEW_PER_DAY = 20;
+    const SRS_INTERVALS = [0, 1, 3, 7, 14, 30];
+    function srsNextBox(box, rating) {
+      const max = SRS_INTERVALS.length - 1;
+      if (rating === 'again') return 0;
+      if (rating === 'good') return Math.min(max, box + 1);
+      return Math.min(max, Math.max(2, box + 2));
+    }
+    function getNewIntroducedToday() {
+      const log = state.fcNewLog || {};
+      return log.date === getTodayKey() ? (Number(log.count) || 0) : 0;
+    }
+    let _fcNewAllowedCache = { key: '', set: new Set() };
+    function getNewAllowedSet(catFilter) {
+      const cat = catFilter || 'all';
+      const all = getAllFlashcards();
+      const pool = cat === 'all' ? all : all.filter(c => c.cat === cat);
+      const allowance = Math.max(0, FC_NEW_PER_DAY - getNewIntroducedToday());
+      const key = `${getTodayKey()}|${cat}|${allowance}|${pool.length}|${Object.keys(state.fcSrs || {}).length}|${Object.values(state.fcKnown || {}).filter(Boolean).length}`;
+      if (_fcNewAllowedCache.key === key) return _fcNewAllowedCache.set;
+      const ids = pool.filter(c => !(state.fcSrs || {})[c.id] && !state.fcKnown[c.id]).slice(0, allowance).map(c => c.id);
+      _fcNewAllowedCache = { key, set: new Set(ids) };
+      return _fcNewAllowedCache.set;
+    }
+    function isCardDue(cardId, catFilter) {
       const srs = (state.fcSrs || {})[cardId];
-      if (!srs) return !state.fcKnown[cardId];
+      if (!srs) return !state.fcKnown[cardId] && getNewAllowedSet(catFilter).has(cardId);
       return srs.nextDue <= getTodayKey();
     }
 
     function rateFlashcardSrs(cardId, rating) {
       if (!state.fcSrs) state.fcSrs = {};
+      const isNew = !state.fcSrs[cardId];
       const cur = state.fcSrs[cardId] || { box: 0, nextDue: getTodayKey() };
-      const intervals = [0, 1, 3, 7, 14, 30];
-      let nextBox = cur.box;
-      if (rating === 'again') {
-        nextBox = 0;
-        state.fcKnown[cardId] = false;
-      } else if (rating === 'good') {
-        nextBox = Math.min(intervals.length - 1, cur.box + 1);
-        state.fcKnown[cardId] = nextBox >= 3;
-      } else {
-        nextBox = Math.min(intervals.length - 1, Math.max(2, cur.box + 2));
-        state.fcKnown[cardId] = true;
+      const intervals = SRS_INTERVALS;
+      const nextBox = srsNextBox(Number(cur.box) || 0, rating);
+      if (rating === 'again') state.fcKnown[cardId] = false;
+      else if (rating === 'good') state.fcKnown[cardId] = nextBox >= 3;
+      else state.fcKnown[cardId] = true;
+      if (isNew) {
+        const today = getTodayKey();
+        const log = state.fcNewLog && state.fcNewLog.date === today ? state.fcNewLog : { date: today, count: 0 };
+        state.fcNewLog = { date: today, count: (Number(log.count) || 0) + 1 };
       }
       const addDays = intervals[nextBox];
       state.fcSrs[cardId] = { box: nextBox, nextDue: addDaysToKey(getTodayKey(), addDays) };
@@ -826,18 +903,20 @@ let state = loadState();
 
     function getFilteredFlashcards() {
       const all = getAllFlashcards();
+      const cat = state.fcCatFilter || 'all';
       return all.filter(c => {
-        if (state.fcCatFilter && state.fcCatFilter !== 'all' && c.cat !== state.fcCatFilter) return false;
-        if (state.fcOnlyUnknown && !isCardDue(c.id)) return false;
+        if (cat !== 'all' && c.cat !== cat) return false;
+        if (state.fcOnlyUnknown && !isCardDue(c.id, cat)) return false;
         return true;
       });
     }
 
     function renderFlashcard() {
       const all = getAllFlashcards();
+      const cat = state.fcCatFilter || 'all';
       const pool = getFilteredFlashcards();
       const knownCount = all.filter(c => state.fcKnown[c.id]).length;
-      const dueCount = all.filter(c => isCardDue(c.id)).length;
+      const dueCount = all.filter(c => (cat === 'all' || c.cat === cat) && isCardDue(c.id, cat)).length;
       document.getElementById('fcProgressBadge').textContent = `Đã thuộc: ${knownCount}/${all.length}`;
       const dueEl = document.getElementById('fcDueCount');
       if (dueEl) dueEl.textContent = dueCount;
@@ -851,6 +930,7 @@ let state = loadState();
         document.getElementById('fcSubText').textContent = 'Tắt bộ lọc "Chỉ ôn thẻ đến hạn" hoặc chọn lĩnh vực khác để xem lại toàn bộ.';
         document.getElementById('fcFlipHint').textContent = '';
         document.getElementById('fcKnownTag').textContent = '✓ 100%';
+        document.getElementById('fcDeleteCustomBtn')?.classList.add('hidden');
         return;
       }
 
@@ -859,15 +939,26 @@ let state = loadState();
       const card = pool[idx];
       const isKnown = !!state.fcKnown[card.id];
       const srs = (state.fcSrs || {})[card.id];
-      const easyIntervals = [3, 3, 7, 14, 30, 30];
-      const easyNextDays = easyIntervals[Math.min(5, (srs ? srs.box : 0))];
+      // v12.3: nhãn số ngày tính đúng theo thuật toán thật
+      const curBox = srs ? (Number(srs.box) || 0) : 0;
       const easyHint = document.getElementById('fcEasyHint');
-      if (easyHint) easyHint.textContent = `+${easyNextDays} ngày`;
+      if (easyHint) easyHint.textContent = `+${SRS_INTERVALS[srsNextBox(curBox, 'easy')]} ngày`;
+      const goodHint = document.getElementById('fcGoodHint');
+      if (goodHint) goodHint.textContent = `+${SRS_INTERVALS[srsNextBox(curBox, 'good')]} ngày`;
+      document.querySelectorAll('.fc-srs-btn').forEach(b => {
+        b.classList.toggle('opacity-50', !state.fcFlipped);
+        b.setAttribute('aria-disabled', state.fcFlipped ? 'false' : 'true');
+      });
+      const newLeft = Math.max(0, FC_NEW_PER_DAY - getNewIntroducedToday());
+      const newInfo = document.getElementById('fcNewInfo');
+      if (newInfo) newInfo.textContent = `Thẻ mới hôm nay: còn ${newLeft}/${FC_NEW_PER_DAY}`;
 
       document.getElementById('fcCategory').textContent = card.cat;
       document.getElementById('fcCounter').textContent = `Thẻ ${idx + 1} / ${pool.length}`;
       document.getElementById('fcKnownTag').textContent = srs && srs.nextDue > getTodayKey() ? `✓ Ôn lại: ${srs.nextDue}` : (isKnown ? '✓ Đã thuộc' : 'Cần ôn');
       document.getElementById('fcMarkKnownBtn').textContent = isKnown ? '↺ Bỏ đánh dấu thuộc' : '✓ Đánh dấu đã thuộc';
+      const isCustomCard = (state.customFlashcards || []).some(c => c.id === card.id);
+      document.getElementById('fcDeleteCustomBtn')?.classList.toggle('hidden', !isCustomCard);
 
       if (!state.fcFlipped) {
         document.getElementById('fcMainText').textContent = card.term;
@@ -942,9 +1033,10 @@ let state = loadState();
       setInputIfNotFocused('rbRent', rb.rent);
 
       const loanTr = Math.max(0, parseNum(rb.price, 0) - parseNum(rb.down, 0));
-      const rM = (Math.max(0.1, parseNum(rb.rate, 6.5)) / 100) / 12;
+      const ratePct = Math.max(0, parseNum(rb.rate, 6.5));
+      const rM = (ratePct / 100) / 12;
       const nM = Math.max(12, parseNum(rb.years, 15) * 12);
-      const pmtTr = loanTr > 0 ? (loanTr * rM * Math.pow(1 + rM, nM)) / (Math.pow(1 + rM, nM) - 1) : 0;
+      const pmtTr = loanTr > 0 ? (rM > 0 ? (loanTr * rM * Math.pow(1 + rM, nM)) / (Math.pow(1 + rM, nM) - 1) : loanTr / nM) : 0;
 
       const sal = computeNetSalary();
       const incTr = Math.max(1, sal.netTotal / 1000000);
@@ -974,7 +1066,9 @@ let state = loadState();
         </div>
         <div class="p-3.5 rounded-xl bg-olive-50 dark:bg-olive-800/40 border border-olive-200 dark:border-olive-700 space-y-1">
           <div class="text-[11px] font-bold text-olive-900 dark:text-brass-300">Phương án Thuê nhà + Đầu tư DCA</div>
-          <p class="text-[11px] text-stone-700 dark:text-olive-200 leading-relaxed">Nếu tiếp tục thuê <strong>${rb.rent} tr/th</strong>, bạn dư ra khoảng <strong>${diffRentTr.toFixed(1).replace('.', ',')} tr/th</strong> cộng vốn gốc <strong>${rb.down} tr</strong> để tiếp tục chạy lãi kép trước khi mua.</p>
+          <p class="text-[11px] text-stone-700 dark:text-olive-200 leading-relaxed">${pmtTr >= rentTr
+            ? `Nếu tiếp tục thuê <strong>${rentTr} tr/th</strong>, bạn dư ra khoảng <strong>${diffRentTr.toFixed(1).replace('.', ',')} tr/th</strong> cộng vốn gốc <strong>${rb.down} tr</strong> để tiếp tục chạy lãi kép trước khi mua.`
+            : `Tiền trả góp đang thấp hơn tiền thuê khoảng <strong>${(rentTr - pmtTr).toFixed(1).replace('.', ',')} tr/th</strong>; nếu tiếp tục thuê, lợi thế duy nhất là giữ vốn tự có <strong>${rb.down} tr</strong> để đầu tư.`}</p>
         </div>
       `;
 
@@ -982,14 +1076,19 @@ let state = loadState();
       const oppInput = document.getElementById('rbOppRate');
       const oppRate = Math.max(0, parseNum(rb.oppRate, 8));
       setInputIfNotFocused(oppInput, oppRate);
+      const appRate = parseNum(rb.appRate, 3);
+      const maintPct = Math.max(0, parseNum(rb.maintPct, 0.5));
+      setInputIfNotFocused('rbAppRate', appRate);
+      setInputIfNotFocused('rbMaintPct', maintPct);
       if (nwEl) {
         const calcHorizon = (yrs) => {
           const mths = yrs * 12;
           const rOppM = (oppRate / 100) / 12;
           let rentInv = parseNum(rb.down, 0);
           let buyExtraInv = 0;
+          const maintM = parseNum(rb.price, 0) * (maintPct / 100) / 12;
           for (let i = 0; i < mths; i++) {
-            const buyerOutflow = i < nM ? pmtTr : 0;
+            const buyerOutflow = (i < nM ? pmtTr : 0) + maintM;
             const netAdvantageRent = buyerOutflow - rentTr;
             if (netAdvantageRent >= 0) {
               rentInv = rentInv * (1 + rOppM) + netAdvantageRent;
@@ -999,7 +1098,7 @@ let state = loadState();
               buyExtraInv = buyExtraInv * (1 + rOppM) + (-netAdvantageRent);
             }
           }
-          const homeVal = parseNum(rb.price, 0) * Math.pow(1.04, yrs);
+          const homeVal = parseNum(rb.price, 0) * Math.pow(1 + appRate / 100, yrs);
           let remLoan = loanTr;
           for (let i = 0; i < Math.min(mths, nM); i++) {
             const interestM = remLoan * rM;
@@ -1014,12 +1113,13 @@ let state = loadState();
           <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <div class="font-bold text-olive-900 dark:text-brass-300">Tài sản ròng dự kiến sau 5 năm (Lãi cơ hội ${oppRate}%/năm):</div>
-              <div class="text-stone-700 dark:text-olive-200 mt-0.5">Mua NOXH (tăng giá 4%/năm): <strong>${h5.buyNw.toLocaleString('vi-VN')} tr</strong> · Thuê + Đầu tư DCA: <strong>${h5.rentInv.toLocaleString('vi-VN')} tr</strong></div>
+              <div class="text-stone-700 dark:text-olive-200 mt-0.5">Mua NOXH (giá nhà ${appRate}%/năm, phí ${maintPct}%/năm): <strong>${h5.buyNw.toLocaleString('vi-VN')} tr</strong> · Thuê + Đầu tư DCA: <strong>${h5.rentInv.toLocaleString('vi-VN')} tr</strong></div>
             </div>
             <div>
               <div class="font-bold text-olive-900 dark:text-brass-300">Tài sản ròng dự kiến sau 10 năm:</div>
               <div class="text-stone-700 dark:text-olive-200 mt-0.5">Mua NOXH: <strong>${h10.buyNw.toLocaleString('vi-VN')} tr</strong> · Thuê + Đầu tư DCA: <strong>${h10.rentInv.toLocaleString('vi-VN')} tr</strong></div>
             </div>
+            <div class="sm:col-span-2 text-[11px] text-stone-500 dark:text-olive-300">Giá trị nhà là giá trị sổ sách ước tính; mô phỏng giả định tiền thuê nhà giữ ổn định trong kỳ. Nhà ở xã hội chỉ được bán lại sau tối thiểu 5 năm và theo điều kiện của Luật Nhà ở 2023 (đối tượng mua, giá, nghĩa vụ tài chính) — tính thanh khoản thấp hơn nhà thương mại.</div>
           </div>
         `;
       }
@@ -1192,7 +1292,7 @@ let state = loadState();
         </div>
         <div class="p-3.5 rounded-xl bg-olive-50 dark:bg-olive-800/40 border border-olive-200 dark:border-olive-700">
           <div class="text-[11px] text-olive-700 dark:text-brass-300 font-semibold">Thời gian hoàn vốn</div>
-          <div class="text-base font-extrabold text-olive-900 dark:text-white mt-0.5">${costTr === 0 ? 'Ngay lập tức' : (annualGainTr > 0 ? paybackMonths.toFixed(1).replace('.', ',') + ' tháng' : 'Chưa hoàn vốn')}</div>
+          <div class="text-base font-extrabold text-olive-900 dark:text-white mt-0.5">${costTr === 0 ? (annualGainTr > 0 ? 'Ngay lập tức' : 'Chưa phát sinh lợi ích') : (annualGainTr > 0 ? paybackMonths.toFixed(1).replace('.', ',') + ' tháng' : 'Chưa hoàn vốn')}</div>
           <div class="text-[11px] text-stone-500 dark:text-olive-300">Số liệu thuyết phục Hội đồng Sao Mai</div>
         </div>
       `;
@@ -1288,7 +1388,8 @@ let state = loadState();
         const computedYears = new Array(RANK_LADDER.length).fill(baseStartY);
         let ry = baseStartY;
         for (let i = curRankIdx + 1; i < RANK_LADDER.length; i++) {
-          ry += Math.max(1, (RANK_LADDER[i - 1].yearsToNext || 4) + shift);
+          // v12.3: thăng quân hàm trước niên hạn chỉ áp dụng cho LẦN thăng kế tiếp, không cộng dồn mọi cấp
+          ry += Math.max(1, (RANK_LADDER[i - 1].yearsToNext || 4) + (i === curRankIdx + 1 ? shift : 0));
           computedYears[i] = ry;
         }
         let by = baseStartY;
@@ -1453,8 +1554,9 @@ let state = loadState();
     }
 
     function renderExpenses(limitNeed, limitWant, limitSave) {
-      const selMonth = state.selectedExpenseMonth || getCurrentMonthKey();
-      state.selectedExpenseMonth = selMonth;
+      const rawSel = (typeof state.selectedExpenseMonth === 'string' && /^\d{4}-\d{2}$/.test(state.selectedExpenseMonth)) ? state.selectedExpenseMonth : '';
+      const selMonth = rawSel || getCurrentMonthKey();
+      const safeMonth = escapeHtml(selMonth);
       const monthInput = document.getElementById('expenseMonthFilter');
       if (monthInput) monthInput.value = selMonth;
 
@@ -1473,9 +1575,9 @@ let state = loadState();
           const diff = curSpend - prevSpend;
           const sign = diff > 0 ? '+' : '';
           const cls = diff > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400';
-          momEl.innerHTML = `Tháng <strong>${selMonth}</strong> · Chi tiêu: <strong class="money-sensitive">${formatVnd(curSpend)}</strong> (<span class="${cls} font-semibold money-sensitive">${sign}${formatVnd(diff)}</span> so với ${prevMonth}).`;
+          momEl.innerHTML = `Tháng <strong>${safeMonth}</strong> · Chi tiêu: <strong class="money-sensitive">${formatVnd(curSpend)}</strong> (<span class="${cls} font-semibold money-sensitive">${sign}${formatVnd(diff)}</span> so với ${escapeHtml(prevMonth)}).`;
         } else {
-          momEl.innerHTML = `Đang xem sổ tháng <strong>${selMonth}</strong> (${monthItems.length} khoản ghi) — tự động tách riêng từng tháng.`;
+          momEl.innerHTML = `Đang xem sổ tháng <strong>${safeMonth}</strong> (${monthItems.length} khoản ghi) — tự động tách riêng từng tháng.`;
         }
       }
 
@@ -1515,7 +1617,7 @@ let state = loadState();
         const totalOut = Object.values(subMap).reduce((a, b) => a + b, 0);
         if (sortedSubs.length > 0 && totalOut > 0) {
           topEl.classList.remove('hidden');
-          topEl.innerHTML = `<div class="font-bold text-olive-900 dark:text-brass-300">Top 3 nhóm chi tiêu lớn nhất tháng ${selMonth}:</div>` +
+          topEl.innerHTML = `<div class="font-bold text-olive-900 dark:text-brass-300">Top 3 nhóm chi tiêu lớn nhất tháng ${safeMonth}:</div>` +
             sortedSubs.map(([k, v], i) => {
               const p = Math.round((v / totalOut) * 100);
               return `<div class="flex items-center justify-between gap-2"><span>${i + 1}. <strong>${escapeHtml(k)}</strong></span><span class="money-sensitive font-semibold text-olive-800 dark:text-olive-100">${formatVnd(v)} (${p}%)</span></div>`;
@@ -1528,7 +1630,7 @@ let state = loadState();
       const listEl = document.getElementById('expenseList');
       if (listEl) {
         if (monthItems.length === 0) {
-          listEl.innerHTML = `<div class="text-xs text-stone-400 dark:text-olive-400 italic text-center py-3">Chưa có khoản chi nào trong tháng ${selMonth}. Hãy ghi khoản chi phía trên hoặc bấm nút + góc dưới!</div>`;
+          listEl.innerHTML = `<div class="text-xs text-stone-400 dark:text-olive-400 italic text-center py-3">Chưa có khoản chi nào trong tháng ${safeMonth}. Hãy ghi khoản chi phía trên hoặc bấm nút + góc dưới!</div>`;
         } else {
           const catNames = { need: 'Thiết yếu', want: 'Linh hoạt', save: 'Tích lũy' };
           listEl.innerHTML = monthItems.slice().reverse().map(ex => `
@@ -1555,14 +1657,29 @@ let state = loadState();
         return;
       }
 
-      container.innerHTML = state.bigGoals.map(g => {
+      // v12.3: các mục tiêu chạy SONG SONG cùng dùng chung ngân sách tích lũy → xét khả thi theo tổng cộng dồn,
+      // ưu tiên mục tiêu có hạn gần nhất trước.
+      const needOf = g => (Math.max(0, (Math.max(1, Number(g.targetTr) || 1)) - Math.max(0, Number(g.savedTr) || 0)) * 1000000) / Math.max(1, Number(g.months) || 1);
+      const order = [...state.bigGoals].sort((a, b) => (Number(a.months) || 0) - (Number(b.months) || 0));
+      const cumNeed = {};
+      let run = 0;
+      order.forEach(g => { run += needOf(g); cumNeed[g.id] = run; });
+      const totalNeed = run;
+      const budgetOk = totalNeed <= monthlySaveBudget;
+      const summaryHtml = `
+        <div class="md:col-span-2 p-3 rounded-xl border text-xs ${budgetOk ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200' : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-700/40 text-amber-900 dark:text-amber-200'}">
+          Tổng cần trích cho <strong>${state.bigGoals.length}</strong> mục tiêu cùng lúc: <strong class="money-sensitive">${formatShortMillion(totalNeed)}/tháng</strong> · Ngân sách tích lũy hiện có: <strong class="money-sensitive">${formatShortMillion(monthlySaveBudget)}/tháng</strong>
+          ${budgetOk ? ' → đủ cho tất cả.' : ` → thiếu <strong class="money-sensitive">${formatShortMillion(totalNeed - monthlySaveBudget)}/tháng</strong>; cân nhắc giãn thời hạn hoặc xếp thứ tự ưu tiên.`}
+        </div>`;
+
+      container.innerHTML = summaryHtml + state.bigGoals.map(g => {
         const target = Math.max(1, Number(g.targetTr) || 1);
         const saved = Math.max(0, Number(g.savedTr) || 0);
         const months = Math.max(1, Number(g.months) || 1);
         const remainTr = Math.max(0, target - saved);
         const needPerMonthVnd = (remainTr * 1000000) / months;
         const pct = Math.min(100, Math.round((saved / target) * 100));
-        const feasible = needPerMonthVnd <= monthlySaveBudget;
+        const feasible = (cumNeed[g.id] || needPerMonthVnd) <= monthlySaveBudget;
 
         return `
           <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 space-y-2 text-xs">
@@ -1578,7 +1695,7 @@ let state = loadState();
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <span class="text-stone-600 dark:text-olive-300">Đã có: <strong>${saved} tr</strong> (${pct}%)</span>
-              <span class="font-bold ${feasible ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}">Cần trích: ${formatShortMillion(needPerMonthVnd)}/tháng</span>
+              <span class="font-bold ${feasible ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}">Cần trích: ${formatShortMillion(needPerMonthVnd)}/tháng${feasible ? '' : ' · vượt ngân sách khi cộng dồn'}</span>
             </div>
             <div class="flex items-center gap-2 pt-1">
               <button type="button" data-add-goal-save="${g.id}" class="px-2.5 py-1 rounded-lg bg-olive-100 dark:bg-olive-800 hover:bg-olive-200 text-olive-800 dark:text-olive-100 font-semibold text-[11px]">+ Nạp thêm 5 triệu</button>
@@ -1646,15 +1763,17 @@ let state = loadState();
         if (totalSeries.length > 1) totalSeries[totalSeries.length - 1] = Math.round(balance);
         if (realSeries.length > 1) realSeries[realSeries.length - 1] = Math.round(balance / Math.pow(1 + infl / 100, years));
       }
-      const finalReal = realSeries[realSeries.length - 1];
-      const interest = Math.max(0, balance - principal);
+      const finalRealExact = balance / Math.pow(1 + infl / 100, years);
+      const interest = balance - principal;
       document.getElementById('resPrincipal').textContent = formatShortMillion(principal * 1000000);
       document.getElementById('resInterest').textContent = formatShortMillion(interest * 1000000);
       document.getElementById('resTotal').textContent = formatShortMillion(balance * 1000000);
-      document.getElementById('resRealTotal').textContent = formatShortMillion(finalReal * 1000000);
+      document.getElementById('resRealTotal').textContent = formatShortMillion(finalRealExact * 1000000);
 
       document.getElementById('stressTestNote').textContent = stress
-        ? 'Đang bật kịch bản Stress-test (-25% ở Năm 2): Dù danh mục sụt mạnh ngắn hạn, việc kiên trì góp đều (DCA) vẫn giúp tài sản hồi phục và tăng trưởng tốt về dài hạn.'
+        ? (years < 2
+            ? 'Kịch bản Stress-test (-25%) xảy ra ở giữa Năm 2 — tăng thời gian đầu tư lên ≥ 2 năm để quan sát tác động.'
+            : 'Đang bật kịch bản Stress-test (-25% ở Năm 2): Dù danh mục sụt mạnh ngắn hạn, việc kiên trì góp đều (DCA) vẫn giúp tài sản hồi phục và tăng trưởng tốt về dài hạn.')
         : 'Đường "Giá trị thực sau lạm phát" quy đổi tài sản tương lai về sức mua đồng tiền hôm nay.';
 
       const canvas = document.getElementById('investChart');
@@ -1825,7 +1944,10 @@ let state = loadState();
       const curRankPr = (state.profile || DEFAULT_STATE.profile).rank || 'Thượng úy';
       const nextRankPr = (RANK_META[curRankPr] && RANK_META[curRankPr].nextRank) ? RANK_META[curRankPr].nextRank : curRankPr;
 
-      document.getElementById('printDateLine').textContent = `Ngày xuất: ${getTodayKey()} · Nhà máy Z181 (Điện tử Sao Mai) — TC CNQP`;
+      const _profPr = state.profile || DEFAULT_STATE.profile;
+      const _titleEl = document.getElementById('printTitle');
+      if (_titleEl) _titleEl.textContent = `Báo Cáo Tổng Kết Cá Nhân — ${curRankPr}${_profPr.name ? ' ' + _profPr.name : ''}`;
+      document.getElementById('printDateLine').textContent = `Ngày xuất: ${getTodayKey()} · ${_profPr.dept || 'Nhà máy Z181 — TC CNQP'}`;
       document.getElementById('printSummaryBody').innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/60 border border-stone-200 dark:border-olive-800">
@@ -2019,11 +2141,15 @@ let state = loadState();
 
       // Reset all data (with safe confirm modal)
       document.getElementById('resetAllBtn').addEventListener('click', () => {
-        askConfirm('Bạn có chắc chắn muốn đặt lại toàn bộ dữ liệu (thói quen, sổ chi tiêu, sáng kiến, mục tiêu) về mặc định không?', () => {
+        askConfirm('Bạn có chắc chắn muốn đặt lại toàn bộ dữ liệu (thói quen, sổ chi tiêu, sáng kiến, mục tiêu) về mặc định không? Dữ liệu của các bản cũ còn lưu trong máy cũng sẽ bị xóa.', () => {
           state = deepClone(DEFAULT_STATE);
+          // v12.3: xóa cả dữ liệu cá nhân của các phiên bản cũ (v1–v11) còn sót trong localStorage
+          try {
+            Object.keys(localStorage).filter(k => /^z181_officer_compass_v\d+$/.test(k) && k !== STORAGE_KEY).forEach(k => localStorage.removeItem(k));
+          } catch (e) {}
           window._lastLoadedTpl = null;
           const pitModeEl = document.getElementById('polPitMode');
-          if (pitModeEl) pitModeEl.value = DEFAULT_STATE.policy.pitMode || '7tier';
+          if (pitModeEl) pitModeEl.value = DEFAULT_STATE.policy.pitMode || '5tier';
           saveState();
           renderAll();
           showToast('Đã khôi phục dữ liệu mặc định');
@@ -2147,7 +2273,9 @@ let state = loadState();
         });
       }
       document.getElementById('copyTemplateBtn').addEventListener('click', () => {
-        copyTextSafe(document.getElementById('templatePreview').textContent);
+        const _tplTxt = document.getElementById('templatePreview').textContent;
+        copyTextSafe(_tplTxt);
+        if (_tplTxt.includes('[CẦN ĐIỀN')) setTimeout(() => showToast('Đã copy — lưu ý: văn bản còn mục [CẦN ĐIỀN] chưa có số liệu'), 2600);
       });
 
       // Flashcards
@@ -2182,6 +2310,14 @@ let state = loadState();
           const pool = getFilteredFlashcards();
           const card = pool[state.fcIndex];
           if (!card) return;
+          if (!state.fcFlipped) {
+            // Bắt buộc lật thẻ (tự kiểm tra nghĩa) trước khi tự chấm mức nhớ
+            state.fcFlipped = true;
+            saveState();
+            renderFlashcard();
+            showToast('Đã lật thẻ — đối chiếu nghĩa rồi chọn mức nhớ');
+            return;
+          }
           rateFlashcardSrs(card.id, btn.dataset.srs);
         });
       });
@@ -2190,9 +2326,31 @@ let state = loadState();
         const card = pool[state.fcIndex];
         if (!card) return;
         state.fcKnown[card.id] = !state.fcKnown[card.id];
+        if (!state.fcSrs) state.fcSrs = {};
+        // v12.3: "Đã thuộc" đồng bộ với lịch SRS (hộp cao nhất, ôn lại sau 30 ngày); bỏ đánh dấu → ôn lại ngay
+        state.fcSrs[card.id] = state.fcKnown[card.id]
+          ? { box: SRS_INTERVALS.length - 1, nextDue: addDaysToKey(getTodayKey(), SRS_INTERVALS[SRS_INTERVALS.length - 1]) }
+          : { box: 0, nextDue: getTodayKey() };
+        state.fcFlipped = false;
         saveState();
         renderFlashcard();
         renderAnnualPortfolio();
+      });
+
+      document.getElementById('fcDeleteCustomBtn')?.addEventListener('click', () => {
+        const pool = getFilteredFlashcards();
+        const card = pool[state.fcIndex];
+        if (!card || !(state.customFlashcards || []).some(c => c.id === card.id)) return;
+        askConfirm(`Xóa thẻ tự thêm «${card.term}»?`, () => {
+          state.customFlashcards = (state.customFlashcards || []).filter(c => c.id !== card.id);
+          delete state.fcKnown[card.id];
+          if (state.fcSrs) delete state.fcSrs[card.id];
+          state.fcFlipped = false;
+          saveState();
+          renderFlashcard();
+          renderAnnualPortfolio();
+          showToast('Đã xóa thẻ tự thêm');
+        });
       });
 
       document.getElementById('fcCatFilter').addEventListener('change', e => {
@@ -2251,10 +2409,7 @@ let state = loadState();
           fact: factVal,
           prop: propVal
         };
-        window._lastLoadedTpl = 'bluf';
-        document.getElementById('tplSubject').value = subjVal;
-        document.getElementById('tplFact').value = factVal;
-        document.getElementById('tplProposal').value = propVal;
+        window._lastLoadedTpl = null;
         saveState();
         renderTemplatePreview();
         showToast('Đã đẩy kết quả 5 Whys lên Mẫu báo cáo BLUF');
@@ -2527,7 +2682,7 @@ let state = loadState();
           document.getElementById('polPitSelf').value = pol.pitSelf || PIT_SELF_DEFAULT;
           document.getElementById('polPitDep').value = pol.pitDep || PIT_DEP_DEFAULT;
           const pitModeEl = document.getElementById('polPitMode');
-          if (pitModeEl) pitModeEl.value = pol.pitMode || '7tier';
+          if (pitModeEl) pitModeEl.value = pol.pitMode || '5tier';
         }
         openModal('profileModal');
       });
@@ -2535,6 +2690,9 @@ let state = loadState();
         e.preventDefault();
         const chosenRank = document.getElementById('profRank').value || 'Thượng úy';
         const chosenMeta = RANK_META[chosenRank] || RANK_META['Thượng úy'];
+        const _prevRank = (state.profile || {}).rank;
+        const _prevBudgetCoeff = (state.budget || {}).rankCoeff;
+        const _prevUnit = (state.policy || {}).baseSalaryUnit || BASE_SALARY_UNIT_DEFAULT;
         state.profile = {
           name: document.getElementById('profName').value.trim(),
           dept: document.getElementById('profDept').value.trim() || 'Nhà máy Z181 — TC CNQP',
@@ -2548,10 +2706,21 @@ let state = loadState();
           bhxhRate: Math.max(0, Math.min(25, parseNum(document.getElementById('polBhxhRate')?.value, 8))),
           pitSelf: Math.max(0, parseNum(document.getElementById('polPitSelf')?.value, PIT_SELF_DEFAULT)),
           pitDep: Math.max(0, parseNum(document.getElementById('polPitDep')?.value, PIT_DEP_DEFAULT)),
-          pitMode: document.getElementById('polPitMode')?.value || (state.policy && state.policy.pitMode) || '7tier'
+          pitMode: document.getElementById('polPitMode')?.value || (state.policy && state.policy.pitMode) || '5tier'
         };
+        // Chỉ tự tính lại lương theo hệ số khi đổi cấp bậc / lương cơ sở, hoặc khi lương đang là giá trị tự tính.
+        // Nếu người dùng đã nhập tay lương khác, giữ nguyên để không ghi đè.
+        const _prevAuto = Math.round((Number(_prevBudgetCoeff) || 0) * (Number(_prevUnit) || BASE_SALARY_UNIT_DEFAULT));
+        const _wasAuto = Math.abs((Number(state.budget.baseSalary) || 0) - _prevAuto) < 1000;
+        const _rankChanged = _prevRank !== chosenRank || Number(_prevBudgetCoeff) !== chosenMeta.coeff;
+        const _unitChanged = Number(_prevUnit) !== Number(state.policy.baseSalaryUnit);
         state.budget.rankCoeff = chosenMeta.coeff;
-        state.budget.baseSalary = Math.round(chosenMeta.coeff * ((state.policy && state.policy.baseSalaryUnit) || 2530000));
+        let _keptManual = false;
+        if (_wasAuto || _rankChanged) {
+          state.budget.baseSalary = Math.round(chosenMeta.coeff * ((state.policy && state.policy.baseSalaryUnit) || BASE_SALARY_UNIT_DEFAULT));
+        } else if (_unitChanged) {
+          _keptManual = true;
+        }
         saveState();
         renderBudget();
         renderCareer();
@@ -2561,7 +2730,7 @@ let state = loadState();
         if (typeof syncDynamicLabelsV11 === 'function') syncDynamicLabelsV11();
         if (typeof renderPromoReadiness === 'function') renderPromoReadiness();
         closeModal('profileModal');
-        showToast('Đã cập nhật Hồ sơ Sĩ quan & tự điền mẫu biểu');
+        showToast(_keptManual ? 'Đã lưu Hồ sơ — giữ nguyên mức lương bạn đã nhập tay' : 'Đã cập nhật Hồ sơ Sĩ quan & tự điền mẫu biểu');
       });
 
       // Weekly Review
@@ -2699,7 +2868,7 @@ let state = loadState();
 
     function renderFitnessAndLeave() {
       const r100 = parseNum(document.getElementById('fitRun100')?.value, 14.2);
-      const r3000 = parseNum(document.getElementById('fitRun3000')?.value, 14.5);
+      const r3000 = parseRunMinutes(document.getElementById('fitRun3000')?.value, 14.5);
       const pull = Math.max(0, parseNum(document.getElementById('fitPullups')?.value, 12));
       const swim = parseNum(document.getElementById('fitSwim100')?.value, 145);
 
@@ -2722,7 +2891,7 @@ let state = loadState();
       if (bd) {
         const items = [
           ['Chạy 100m', `${r100}s`, g1],
-          ['Chạy 3.000m', `${r3000}p`, g2],
+          ['Chạy 3.000m', `${fmtMinSec(r3000)}`, g2],
           ['Xà đơn', `${pull} lần`, g3],
           ['Bơi 100m', `${swim}s`, g4]
         ];
@@ -2738,10 +2907,13 @@ let state = loadState();
       if (cntEl) cntEl.textContent = `${logs.length} kỳ đã lưu`;
       const histEl = document.getElementById('fitHistoryList');
       if (histEl) {
-        histEl.innerHTML = logs.length ? logs.slice(0, 5).map(l => `
-          <div class="flex items-center justify-between p-2 rounded-lg bg-stone-50 dark:bg-olive-950/40 border border-stone-200/70 dark:border-olive-800">
-            <span><strong>${l.date}</strong> · 100m: ${l.r100}s | 3km: ${l.r3000}p | Xà: ${l.pull} | Bơi: ${l.swim}s</span>
-            <span class="font-bold text-olive-800 dark:text-brass-300 shrink-0 ml-2">${escapeHtml(l.overall.replace('Xếp loại: ', ''))}</span>
+        histEl.innerHTML = logs.length ? logs.slice(0, 10).map((l, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-stone-50 dark:bg-olive-950/40 border border-stone-200/70 dark:border-olive-800">
+            <span class="min-w-0"><strong>${escapeHtml(l.date)}</strong> · 100m: ${l.r100}s | 3km: ${fmtMinSec(l.r3000)} | Xà: ${l.pull} | Bơi: ${l.swim}s</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-bold text-olive-800 dark:text-brass-300">${escapeHtml(l.overall.replace('Xếp loại: ', ''))}</span>
+              <button type="button" data-del-fit="${idx}" class="text-stone-400 hover:text-red-500 font-bold px-1" aria-label="Xóa kỳ kiểm tra">×</button>
+            </div>
           </div>
         `).join('') : '<div class="text-stone-400 italic">Chưa lưu kỳ kiểm tra nào.</div>';
       }
@@ -2750,12 +2922,15 @@ let state = loadState();
       const baseDays = Number(document.getElementById('leaveYears')?.value) || 20;
       const distDays = Number(document.getElementById('leaveDist')?.value) || 0;
       const specDays = Number(document.getElementById('leaveSpecial')?.value) || 0;
-      const totalDays = baseDays + distDays + specDays;
+      // v12.3: phép việc riêng KHÔNG cộng vào quỹ phép năm; ngày đi đường tính riêng theo quy định
+      const totalDays = baseDays + distDays;
       const leaveRes = document.getElementById('leaveCalcResult');
       if (leaveRes) {
         leaveRes.innerHTML = `
-          <div class="font-bold text-olive-900 dark:text-white text-sm">Tổng quỹ phép năm dự kiến: <span class="text-emerald-700 dark:text-emerald-400">${totalDays} ngày</span></div>
-          <div class="text-stone-600 dark:text-olive-200">Gồm: <strong>${baseDays} ngày</strong> phép năm + <strong>${distDays} ngày</strong> đi đường (TT 56/2025/TT-BQP)${specDays ? ` + tối đa <strong>${specDays} ngày</strong> phép đặc biệt` : ''}. Không tính ngày lễ, Tết và ngày nghỉ cuối tuần theo quy định.</div>
+          <div class="font-bold text-olive-900 dark:text-white text-sm">Quỹ phép năm dự kiến: <span class="text-emerald-700 dark:text-emerald-400">${totalDays} ngày</span></div>
+          <div class="text-stone-600 dark:text-olive-200">Gồm <strong>${baseDays} ngày</strong> phép năm theo thâm niên${distDays ? ` + <strong>${distDays} ngày</strong> nghỉ thêm (ở xa / vùng khó khăn, nếu đơn vị xác nhận đủ điều kiện)` : ''}. Không tính ngày lễ, Tết, nghỉ cuối tuần.</div>
+          ${specDays ? `<div class="text-stone-600 dark:text-olive-200">Phép việc riêng (kết hôn, việc hiếu…): tối đa <strong>${specDays} ngày</strong> — <strong>tính riêng</strong>, không trừ vào quỹ phép năm.</div>` : ''}
+          <div class="text-[11px] text-stone-500 dark:text-olive-300">Thời gian đi đường tính riêng theo quy định. Số liệu tham khảo — căn cứ cuối cùng là văn bản gốc TT 56/2025/TT-BQP và quyết định của chỉ huy đơn vị.</div>
         `;
       }
       const bhytEl = document.getElementById('bhytChecklist');
@@ -2940,7 +3115,7 @@ let state = loadState();
       });
       document.getElementById('saveFitnessLogBtn')?.addEventListener('click', () => {
         const r100 = parseNum(document.getElementById('fitRun100').value, 14.2);
-        const r3000 = parseNum(document.getElementById('fitRun3000').value, 14.5);
+        const r3000 = parseRunMinutes(document.getElementById('fitRun3000')?.value, 14.5);
         const pull = Math.max(0, parseNum(document.getElementById('fitPullups').value, 12));
         const swim = parseNum(document.getElementById('fitSwim100').value, 145);
         const overall = document.getElementById('fitOverallBadge')?.textContent || 'Đạt';
@@ -3015,6 +3190,20 @@ let state = loadState();
         saveState();
         renderDepositsAndDca();
         showToast('Đã ghi lệnh tích sản DCA');
+      });
+      document.getElementById('fitHistoryList')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-del-fit]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delFit);
+        const item = (state.fitnessLogs || [])[idx];
+        if (!item) return;
+        askConfirm(`Xóa kỳ kiểm tra thể lực ngày ${item.date}?`, () => {
+          state.fitnessLogs.splice(idx, 1);
+          saveState();
+          renderFitnessAndLeave();
+          if (typeof renderPromoReadiness === 'function') renderPromoReadiness();
+          showToast('Đã xóa kỳ kiểm tra thể lực');
+        });
       });
       document.getElementById('dcaLogList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-del-dca]');
@@ -3117,7 +3306,7 @@ let state = loadState();
       const raw = el.value.trim().toUpperCase();
       if (!raw) { out.textContent = 'Nhập mã in trên thân điện trở SMD...'; return; }
       if (/^0+$/.test(raw)) { out.innerHTML = 'Giá trị: <strong>0 Ω</strong> (Jumper / Cầu nối mạch)'; return; }
-      if (/^[0-9]*[RKM][0-9]+$/.test(raw)) {
+      if (/^(?:[0-9]+[RKM][0-9]*|[0-9]*[RKM][0-9]+)$/.test(raw)) {
         const unit = raw.match(/[RKM]/)[0];
         const mult = unit === 'M' ? 1e6 : (unit === 'K' ? 1e3 : 1);
         const val = parseFloat(raw.replace(unit, '.')) * mult;
@@ -3162,16 +3351,30 @@ let state = loadState();
     function calcRfDbm() {
       const out = document.getElementById('rfResult');
       if (!out) return;
-      const dbm = Number(document.getElementById('rfDbmInput')?.value);
-      if (isNaN(dbm)) return;
+      const rawDbm = (document.getElementById('rfDbmInput')?.value ?? '').trim();
+      if (!rawDbm) { out.innerHTML = '<div class="text-stone-500">Nhập giá trị công suất (dBm) để quy đổi...</div>'; return; }
+      const dbm = Number(rawDbm);
+      if (!Number.isFinite(dbm)) return;
       const mw = Math.pow(10, dbm / 10);
       const w = mw / 1000;
       const vrms = Math.sqrt(w * 50);
       const vpp = vrms * 2 * Math.SQRT2;
-      const mwStr = mw >= 1000 ? `${w.toFixed(3)} W` : (mw >= 0.01 ? `${mw.toFixed(3)} mW` : `${(mw * 1000).toFixed(2)} µW`);
+      // v12.3: tự chọn tiền tố SI (W → mW → µW → nW → pW → fW) để đọc được độ nhạy thu −90…−130 dBm
+      const fmtSi = (val, unit) => {
+        const pref = [['', 1], ['m', 1e-3], ['µ', 1e-6], ['n', 1e-9], ['p', 1e-12], ['f', 1e-15], ['a', 1e-18]];
+        if (val === 0) return `0 ${unit}`;
+        for (const [p, f] of pref) {
+          if (Math.abs(val) >= f * (1 - 1e-9)) {
+            const x = val / f;
+            return `${x >= 100 ? x.toFixed(1) : x >= 10 ? x.toFixed(2) : x.toFixed(3)} ${p}${unit}`;
+          }
+        }
+        return `${val.toExponential(2)} ${unit}`;
+      };
+      const mwStr = w >= 1000 ? `${(w / 1000).toFixed(3)} kW` : fmtSi(w, 'W');
       out.innerHTML = `
         <div>Công suất: <strong class="text-olive-900 dark:text-brass-300">${mwStr}</strong></div>
-        <div>Điện áp (tải 50 Ω): <strong>${vrms.toFixed(3)} Vrms</strong> (≈ ${vpp.toFixed(3)} Vpp)</div>
+        <div>Điện áp (tải 50 Ω): <strong>${fmtSi(vrms, 'Vrms')}</strong> (≈ ${fmtSi(vpp, 'Vpp')})</div>
         <div class="text-[10px] text-stone-500 dark:text-olive-300">Mốc nhớ nhanh: 0 dBm = 1 mW · +3 dB = ×2 công suất · +10 dB = ×10.</div>
       `;
     }
@@ -3263,12 +3466,13 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
       const delta = Number(state.rbShockDelta) || 3;
       const sel = document.getElementById('rbShockDelta');
       if (sel) sel.value = String(delta);
-      const loanTr = Math.max(0, (Number(rb.price) || 0) - (Number(rb.down) || 0));
-      const nM = Math.max(12, (Number(rb.years) || 15) * 12);
-      const rBase = (Math.max(0.1, Number(rb.rate) || 6.5) / 100) / 12;
-      const rShock = ((Math.max(0.1, Number(rb.rate) || 6.5) + delta) / 100) / 12;
-      const pmtBase = loanTr > 0 ? (loanTr * rBase * Math.pow(1 + rBase, nM)) / (Math.pow(1 + rBase, nM) - 1) : 0;
-      const pmtShock = loanTr > 0 ? (loanTr * rShock * Math.pow(1 + rShock, nM)) / (Math.pow(1 + rShock, nM) - 1) : 0;
+      const loanTr = Math.max(0, parseNum(rb.price, 0) - parseNum(rb.down, 0));
+      const nM = Math.max(12, parseNum(rb.years, 15) * 12);
+      const baseRatePct = Math.max(0, parseNum(rb.rate, 6.5));
+      const rBase = (baseRatePct / 100) / 12;
+      const rShock = ((baseRatePct + delta) / 100) / 12;
+      const pmtBase = loanTr > 0 ? (rBase > 0 ? (loanTr * rBase * Math.pow(1 + rBase, nM)) / (Math.pow(1 + rBase, nM) - 1) : loanTr / nM) : 0;
+      const pmtShock = loanTr > 0 ? (rShock > 0 ? (loanTr * rShock * Math.pow(1 + rShock, nM)) / (Math.pow(1 + rShock, nM) - 1) : loanTr / nM) : 0;
       const sal = computeNetSalary();
       const myIncTr = sal.netTotal / 1000000;
       const spouseTr = Number((state.dualIncome || {}).spouseInc) || 0;
@@ -3278,7 +3482,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
       if (shockOut) {
         const danger = dtiSoloShock > 45;
         shockOut.className = `p-3 rounded-xl border text-xs ${danger ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-900 dark:text-red-200' : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'}`;
-        shockOut.innerHTML = `Khi lãi suất thả nổi lên <strong>${((Number(rb.rate) || 6.5) + delta).toFixed(1)}%/năm</strong>: tiền trả góp tăng từ <strong class="money-sensitive">${pmtBase.toFixed(2)} tr</strong> lên <strong class="money-sensitive">${pmtShock.toFixed(2)} tr/tháng</strong> (+${(pmtShock - pmtBase).toFixed(2)} tr). Tỷ lệ trả nợ/thu nhập: <strong>${dtiSoloShock}%</strong> (nếu vay 1 mình) vs. <strong>${dtiDualShock}%</strong> (nếu gộp thu nhập 2 vợ chồng).`;
+        shockOut.innerHTML = `Khi lãi suất thả nổi lên <strong>${(baseRatePct + delta).toFixed(1)}%/năm</strong>: tiền trả góp tăng từ <strong class="money-sensitive">${pmtBase.toFixed(2)} tr</strong> lên <strong class="money-sensitive">${pmtShock.toFixed(2)} tr/tháng</strong> (+${(pmtShock - pmtBase).toFixed(2)} tr). Tỷ lệ trả nợ/thu nhập: <strong>${dtiSoloShock}%</strong> (nếu vay 1 mình) vs. <strong>${dtiDualShock}%</strong> (nếu gộp thu nhập 2 vợ chồng).`;
       }
 
       // Dual-income household
@@ -3307,7 +3511,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
             <div class="text-[11px] text-stone-500 dark:text-olive-400">Tỷ trọng: Bạn ${Math.round(myRatio * 100)}% · Vợ/Chồng ${Math.round(spRatio * 100)}%</div>
           </div>
           <div class="p-3 rounded-xl bg-olive-50 dark:bg-olive-800/40 border border-olive-200 dark:border-olive-700 space-y-1">
-            <div class="text-[11px] font-bold text-olive-900 dark:text-brass-300">Góp Quỹ Chung (Chi + Tích lũy ${di.savePct}%)</div>
+            <div class="text-[11px] font-bold text-olive-900 dark:text-brass-300">Góp Quỹ Chung (Chi + Tích lũy ${savePctSafe}%)</div>
             <div class="money-sensitive">Bạn góp: <strong>${myContrib.toFixed(1)} tr</strong> · Vợ/Chồng góp: <strong>${spContrib.toFixed(1)} tr</strong></div>
             <div class="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold money-sensitive">Tích lũy chung: ${sharedSave.toFixed(1)} tr/tháng</div>
           </div>
@@ -3444,11 +3648,17 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
         const now = new Date();
         const label = `Q${Math.floor(now.getMonth() / 3) + 1}/${now.getFullYear()}`;
         const idx = state.netWorthHistory.findIndex(x => x.label === label);
-        if (idx >= 0) state.netWorthHistory[idx].assets = Math.round(tot);
-        else state.netWorthHistory.push({ label, assets: Math.round(tot), debt: 0 });
-        saveState();
-        renderNetWorth();
-        showToast(`Đã cập nhật Tài sản ròng kỳ ${label}: ${Math.round(tot)} tr`);
+        const apply = () => {
+          if (idx >= 0) state.netWorthHistory[idx].assets = Math.round(tot);
+          else state.netWorthHistory.push({ label, assets: Math.round(tot), debt: 0 });
+          saveState();
+          renderNetWorth();
+          showToast(`Đã cập nhật Tài sản ròng kỳ ${label}: ${Math.round(tot)} tr`);
+        };
+        if (idx >= 0) {
+          const old = state.netWorthHistory[idx];
+          askConfirm(`Kỳ ${label} đã có mốc (tài sản ${old.assets} tr). Ghi đè tổng tài sản bằng ${Math.round(tot)} tr từ danh mục hiện tại?`, apply);
+        } else apply();
       });
       document.getElementById('copyQuarterlyBtn')?.addEventListener('click', () => {
         const qLbl = document.getElementById('qReviewLabel')?.textContent || 'Quý hiện tại';
@@ -3472,7 +3682,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
     const PINNED_SHORTCUTS = [
       { label: 'Tra cứu SMD/PCB', sub: 'Xưởng Z181', tab: 'work', workSub: 'field', icon: 'cpu' },
       { label: 'Sổ chi tiêu', sub: 'Theo tháng', tab: 'saving', savingSub: 'expenses', icon: 'receipt' },
-      { label: 'Flashcard SRS', sub: '80+ thẻ kỹ thuật', tab: 'work', workSub: 'flashcards', icon: 'languages' },
+      { label: 'Flashcard SRS', sub: '120 thẻ kỹ thuật', tab: 'work', workSub: 'flashcards', icon: 'languages' },
       { label: 'Sáng kiến 5 chặng', sub: 'Giải Sao Mai', tab: 'work', workSub: 'innovations', icon: 'lightbulb' }
     ];
 
@@ -3487,8 +3697,8 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
             <i data-lucide="${s.icon}" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-olive-900 dark:text-white truncate">${s.label}</div>
-            <div class="text-[10px] text-stone-500 dark:text-olive-300 truncate">${s.sub}</div>
+            <div class="font-bold text-olive-900 dark:text-white leading-tight">${s.label}</div>
+            <div class="text-[10px] text-stone-500 dark:text-olive-300 leading-tight mt-0.5">${s.sub}</div>
           </div>
         </button>
       `).join('');
@@ -3525,7 +3735,14 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
 
     async function exportCsvFile(filename, rows) {
       try {
-        const csvLines = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        // v12.3: chặn chèn công thức khi mở bằng Excel/Numbers (ô văn bản bắt đầu bằng = + - @)
+        const safeCell = v => {
+          if (typeof v === 'number') return String(v);
+          let s = String(v ?? '');
+          if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
+          return s;
+        };
+        const csvLines = rows.map(r => r.map(v => `"${safeCell(v).replace(/"/g, '""')}"`).join(','));
         const csvContent = '\uFEFF' + csvLines.join('\r\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         if (navigator.share && typeof File !== 'undefined') {
@@ -3572,7 +3789,7 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
         else if (elapsed < 60) ph.textContent = 'Chặng 1/4 (0:00–1:00): Mở đầu, bối cảnh thực tế tại Z181 & tính cấp thiết.';
         else if (elapsed < 300) ph.textContent = 'Chặng 2/4 (1:00–5:00): Trình bày giải pháp kỹ thuật cốt lõi & điểm mới.';
         else if (elapsed < 480) ph.textContent = 'Chặng 3/4 (5:00–8:00): Kết quả đo kiểm QA/QC, số liệu ROI & khả năng nhân rộng.';
-        else ph.textContent = 'Chặng 4/4 (8:00–10:00): Tổng kết nhanh & sẵn sàng phản biện 6 câu hỏi Hội đồng.';
+        else ph.textContent = `Chặng 4/4 (8:00–10:00): Tổng kết nhanh & sẵn sàng phản biện câu hỏi Hội đồng (luyện trước bộ ${typeof DEFENSE_QA !== 'undefined' ? DEFENSE_QA.length : 15} câu).`;
       }
     }
 
@@ -3596,7 +3813,8 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
         const m = state.selectedExpenseMonth || getCurrentMonthKey();
         const items = state.expenses.filter(ex => getExpenseMonth(ex.date) === m);
         const rows = [['Ngày', 'Nội dung', 'Nhóm lớn', 'Danh mục con', 'Số tiền (VNĐ)']];
-        items.forEach(e => rows.push([e.date, e.note, e.cat, e.subCat || 'Khác', e.amount]));
+        const catNamesCsv = { need: 'Thiết yếu', want: 'Linh hoạt', save: 'Tích lũy' };
+        items.forEach(e => rows.push([e.date, e.note, catNamesCsv[e.cat] || e.cat, e.subCat || 'Khác', e.amount]));
         exportCsvFile(`chi_tieu_z181_${m}.csv`, rows);
       });
       document.getElementById('exportInvestCsvBtn')?.addEventListener('click', () => {
@@ -3610,16 +3828,28 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
         (state.evidences || []).forEach(ev => rows.push([ev.year, ev.type, ev.title, ev.ref || '']));
         exportCsvFile(`chung_cu_thi_dua_z181_${getTodayKey()}.csv`, rows);
       });
+      // v12.3: đồng hồ tính theo mốc thời gian thực (Date.now) → không chạy chậm/dừng khi iPhone khóa màn hình hay chuyển app
+      let defTimerEndAt = 0;
+      const tickDefTimer = () => {
+        const left = Math.max(0, Math.round((defTimerEndAt - Date.now()) / 1000));
+        if (left !== defTimerSec) { defTimerSec = left; updateDefTimerUI(); }
+        if (left <= 0) {
+          clearInterval(defTimerHandle); defTimerHandle = null;
+          if (navigator.vibrate) { try { navigator.vibrate(300); } catch (e) {} }
+          showToast('Đã hết 10 phút luyện bảo vệ!');
+        }
+      };
       document.getElementById('defTimerStartBtn')?.addEventListener('click', () => {
         if (defTimerHandle) return;
         if (defTimerSec <= 0) defTimerSec = 600;
-        defTimerHandle = setInterval(() => {
-          if (defTimerSec > 0) { defTimerSec--; updateDefTimerUI(); }
-          else { clearInterval(defTimerHandle); defTimerHandle = null; showToast('Đã hết 10 phút luyện bảo vệ!'); }
-        }, 1000);
+        defTimerEndAt = Date.now() + defTimerSec * 1000;
+        defTimerHandle = setInterval(tickDefTimer, 250);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && defTimerHandle) tickDefTimer();
       });
       document.getElementById('defTimerPauseBtn')?.addEventListener('click', () => {
-        if (defTimerHandle) { clearInterval(defTimerHandle); defTimerHandle = null; }
+        if (defTimerHandle) { tickDefTimer(); clearInterval(defTimerHandle); defTimerHandle = null; }
       });
       document.getElementById('defTimerResetBtn')?.addEventListener('click', () => {
         if (defTimerHandle) { clearInterval(defTimerHandle); defTimerHandle = null; }
@@ -3679,6 +3909,11 @@ Tác giả: ${prof.rank || 'Thượng úy'} ${prof.name || '[Họ tên]'} — ${
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
+        const hadController = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+        // v12.3: báo khi bản mới đã cài xong (toàn bộ tệp cùng phiên bản) — người dùng tự tải lại, không mất dữ liệu đang nhập
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadController) showToast('Đã tải bản cập nhật mới — đóng và mở lại ứng dụng để dùng phiên bản mới');
+        });
       });
     }

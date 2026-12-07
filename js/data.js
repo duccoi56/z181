@@ -1,4 +1,4 @@
-// La Bàn Sĩ Quan Trẻ — Z181 (v11) · Core State, Config & Primary Datasets
+// La Bàn Sĩ Quan Trẻ — Z181 (v12.3) · Core State, Config & Primary Datasets
 // ==================== STATE & CONSTANTS ====================
     const STORAGE_KEY = 'z181_officer_compass_v12';
     const BASE_SALARY_UNIT_DEFAULT = 2530000; // Nghị định 161/2026/NĐ-CP từ 01/07/2026
@@ -6,14 +6,14 @@
     const PIT_DEP_DEFAULT = 6200000;          // Nghị quyết 110/2025/UBTVQH15 từ 01/01/2026
 
     const RANK_META = {
-      'Thiếu úy': { coeff: 4.20, stars: '★', nextRank: 'Trung úy', nextYears: 2 },
-      'Trung úy': { coeff: 4.60, stars: '★★', nextRank: 'Thượng úy', nextYears: 3 },
-      'Thượng úy': { coeff: 5.00, stars: '★★★', nextRank: 'Đại úy', nextYears: 3 },
-      'Đại úy': { coeff: 5.40, stars: '★★★★', nextRank: 'Thiếu tá', nextYears: 4 },
-      'Thiếu tá': { coeff: 6.00, stars: '★ (1 gạch lớn)', nextRank: 'Trung tá', nextYears: 4 },
-      'Trung tá': { coeff: 6.60, stars: '★★ (1 gạch lớn)', nextRank: 'Thượng tá', nextYears: 4 },
-      'Thượng tá': { coeff: 7.30, stars: '★★★ (1 gạch lớn)', nextRank: 'Đại tá', nextYears: 4 },
-      'Đại tá': { coeff: 8.00, stars: '★★★★ (1 gạch lớn)', nextRank: null, nextYears: 0 }
+      'Thiếu úy': { coeff: 4.20, stars: '★ (1 vạch)', nextRank: 'Trung úy', nextYears: 2 },
+      'Trung úy': { coeff: 4.60, stars: '★★ (1 vạch)', nextRank: 'Thượng úy', nextYears: 3 },
+      'Thượng úy': { coeff: 5.00, stars: '★★★ (1 vạch)', nextRank: 'Đại úy', nextYears: 3 },
+      'Đại úy': { coeff: 5.40, stars: '★★★★ (1 vạch)', nextRank: 'Thiếu tá', nextYears: 4 },
+      'Thiếu tá': { coeff: 6.00, stars: '★ (2 vạch)', nextRank: 'Trung tá', nextYears: 4 },
+      'Trung tá': { coeff: 6.60, stars: '★★ (2 vạch)', nextRank: 'Thượng tá', nextYears: 4 },
+      'Thượng tá': { coeff: 7.30, stars: '★★★ (2 vạch)', nextRank: 'Đại tá', nextYears: 4 },
+      'Đại tá': { coeff: 8.00, stars: '★★★★ (2 vạch)', nextRank: null, nextYears: 0 }
     };
 
     const DEFAULT_STATE = {
@@ -37,7 +37,7 @@
       elderChecks: {},
       rbShockDelta: 3,
       lifeStage: 'prep',
-      policy: { baseSalaryUnit: BASE_SALARY_UNIT_DEFAULT, bhxhRate: 8, pitSelf: PIT_SELF_DEFAULT, pitDep: PIT_DEP_DEFAULT, pitMode: '7tier' },
+      policy: { baseSalaryUnit: BASE_SALARY_UNIT_DEFAULT, bhxhRate: 8, pitSelf: PIT_SELF_DEFAULT, pitDep: PIT_DEP_DEFAULT, pitMode: '5tier' },
       microQuizAns: {},
       scenarioMode: 'all',
       investJournal: [],
@@ -46,9 +46,7 @@
       familyPlan: { weddingTr: 150, babyTr: 100, savedTr: 40, months: 24 },
       deposits: [],
       dcaLogs: [],
-      evidences: [
-        { id: 'ev1', year: 2025, type: 'Đánh giá Đảng viên', title: 'Đảng viên hoàn thành tốt nhiệm vụ năm 2025', ref: 'Chi bộ Phân xưởng' }
-      ],
+      evidences: [],
       habits: [
         { id: 'h1', title: 'Rèn thể lực 30–45 phút (chạy bộ, xà đơn, chống đẩy)', tag: 'Thể lực', done: false },
         { id: 'h2', title: 'Đọc 30 phút tài liệu kỹ thuật (điện tử, quang học, SMT) hoặc tiếng Anh chuyên ngành', tag: 'Chuyên môn', done: false },
@@ -62,9 +60,7 @@
       lifeChecks: {},
       radarScores: { physical: 7, discipline: 8, communication: 7, tech: 8, finance: 6 },
       workScenarioAnswers: {},
-      innovations: [
-        { id: 'in1', title: 'Chuẩn hóa checklist kiểm lỗi hàn dán SMT đầu ca', area: 'SMT / Mạch in', impact: 'Giảm 15% lỗi hở chân linh kiện', status: 'Thử nghiệm', date: '2026-03' }
-      ],
+      innovations: [],
       activeTemplate: 'bluf',
       fcIndex: 0,
       fcFlipped: false,
@@ -72,14 +68,9 @@
       fcCatFilter: 'all',
       fcOnlyUnknown: false,
       customFlashcards: [],
-      rentBuy: { price: 1200, down: 350, rate: 6.5, years: 15, rent: 4.5, oppRate: 8 },
-      holdings: { cash: 45, gold: 25, etf: 40, stock: 10 },
-      netWorthHistory: [
-        { label: 'Q1/2026', assets: 85, debt: 0 },
-        { label: 'Q2/2026', assets: 102, debt: 0 },
-        { label: 'Q3/2026', assets: 118, debt: 0 },
-        { label: 'Q4/2026', assets: 135, debt: 0 }
-      ],
+      rentBuy: { price: 1200, down: 350, rate: 6.5, years: 15, rent: 4.5, oppRate: 8, appRate: 3, maintPct: 0.5 },
+      holdings: { cash: 0, gold: 0, etf: 0, stock: 0 },
+      netWorthHistory: [],
       profile: { name: '', dept: 'Nhà máy Z181 — TC CNQP', role: 'Sĩ quan kỹ thuật', rank: 'Thượng úy', birthYear: 2000, promoMonth: '2025-06' },
       weeklyReviews: [],
       activeQuarter: 'q1',
@@ -91,7 +82,7 @@
       roiCalc: { cost: 15, hours: 12, hourlyRate: 150, scrap: 2.5, batches: 12 },
       lumpSum: { amountTr: 25, mode: 'strict' },
       earlyPromotion: false,
-      careerChecklist: { c1: true, c2: true, c3: false, c4: false, c5: false, c6: false, c7: false, c8: false },
+      careerChecklist: { c1: false, c2: false, c3: false, c4: false, c5: false, c6: false, c7: false, c8: false },
       budget: {
         rankCoeff: 5.00,
         baseSalary: 12650000,
@@ -103,17 +94,14 @@
         deductPit: false,
         dependents: 0,
         preset: 'accelerate',
-        currentEmergency: 30000000
+        currentEmergency: 0
       },
       expenses: [],
-      bigGoals: [
-        { id: 'g1', title: 'Trả trước căn hộ / Nhà ở xã hội LLVT', targetTr: 500, savedTr: 50, months: 60 },
-        { id: 'g2', title: 'Quỹ lập gia đình / Kết hôn', targetTr: 150, savedTr: 30, months: 24 }
-      ],
+      bigGoals: [],
       invest: {
         initialVnd: 50,
         monthlyVnd: 6,
-        annualRate: 10,
+        annualRate: 8,
         inflationRate: 3.5,
         years: 10,
         stressTest: false,
@@ -121,7 +109,9 @@
         annualFeePct: 0.8,
         riskProfile: 'balanced'
       },
-      scamChecks: {}
+      scamChecks: {},
+      dataRev: 3,          // v12.3: phiên bản cấu trúc dữ liệu (dùng cho di chuyển dữ liệu một lần)
+      demoDismissed: false // đã xử lý thông báo dữ liệu mẫu của bản cũ
     };
 
     const BUDGET_PRESETS = {
@@ -236,12 +226,12 @@
       },
       {
         id: 'ws7',
-        title: 'Tình huống 7 (Quản lý): Đại diện quân sự (KCS) nghi ngờ độ ổn định nhiệt của lô sản phẩm khi nghiệm thu',
+        title: 'Tình huống 7 (Quản lý): Đại diện quân sự (ĐDQS) nghi ngờ độ ổn định nhiệt của lô sản phẩm khi nghiệm thu',
         context: 'Lô khí tài đã qua test phòng thí nghiệm ở 25°C nhưng đại diện quân sự yêu cầu bổ sung bằng chứng thử nghiệm chu kỳ nhiệt -10°C đến +55°C trước khi ký.',
         step2: 'Sau 24h: Đưa sẵn bộ hồ sơ Type Test + nhật ký hiệu chuẩn tủ nhiệt vào Checklist nghiệm thu KCS cố định cho mọi lô hàng sau.',
         options: [
           { text: 'Tranh luận gay gắt rằng hợp đồng chỉ ghi kiểm tra ở nhiệt độ phòng.', best: false, feedback: 'Dễ gây căng thẳng không cần thiết với cơ quan nghiệm thu và kéo dài thời gian giao hàng.' },
-          { text: 'Cung cấp hồ sơ thử nghiệm mẫu điển hình (Type Test) kèm nhật ký hiệu chuẩn tủ nhiệt, đồng thời chủ động đề xuất lấy mẫu đại diện thử nhanh bổ sung trước mặt KCS.', best: true, feedback: 'Bản lĩnh & chuyên nghiệp: Thuyết phục KCS bằng dữ liệu đo đạc minh bạch thay vì cảm tính.' },
+          { text: 'Cung cấp hồ sơ thử nghiệm mẫu điển hình (Type Test) kèm nhật ký hiệu chuẩn tủ nhiệt, đồng thời chủ động đề xuất lấy mẫu đại diện thử nhanh bổ sung trước mặt ĐDQS.', best: true, feedback: 'Bản lĩnh & chuyên nghiệp: Thuyết phục KCS bằng dữ liệu đo đạc minh bạch thay vì cảm tính.' },
           { text: 'Hứa miệng sẽ bổ sung biên bản sau khi ký nghiệm thu.', best: false, feedback: 'Vi phạm nguyên tắc kiểm soát chất lượng quốc phòng và tạo rủi ro pháp lý nghiêm trọng.' }
         ]
       },
@@ -451,17 +441,17 @@
     const RANK_LADDER = [
       { rank: 'Thượng úy', stars: '★★★', year: 2025, age: 25, coeff: 5.00, salary: 12650000, yearsToNext: 3, current: true, note: 'Cấp bậc nền tảng — tập trung làm chủ công nghệ lõi Z181 và có sáng kiến Sao Mai.' },
       { rank: 'Đại úy', stars: '★★★★', year: 2028, age: 28, coeff: 5.40, salary: 13662000, yearsToNext: 4, current: false, note: 'Niên hạn 3 năm từ Thượng úy — cột mốc hoàn thành Thạc sĩ & vào quy hoạch chức vụ cơ sở.' },
-      { rank: 'Thiếu tá', stars: '★ (1 gạch lớn)', year: 2032, age: 32, coeff: 6.00, salary: 15180000, yearsToNext: 4, current: false, note: 'Niên hạn 4 năm — bước ngoặt cán bộ quản lý cấp Phân xưởng / Phòng kỹ thuật.' },
-      { rank: 'Trung tá', stars: '★★ (1 gạch lớn)', year: 2036, age: 36, coeff: 6.60, salary: 16698000, yearsToNext: 4, current: false, note: 'Niên hạn 4 năm — chủ trì đề tài cấp Tổng cục, điều hành dự án lưỡng dụng trọng điểm.' },
-      { rank: 'Thượng tá', stars: '★★★ (1 gạch lớn)', year: 2040, age: 40, coeff: 7.30, salary: 18469000, yearsToNext: 4, current: false, note: 'Niên hạn 4 năm — cán bộ chủ chốt cấp Nhà máy / Cơ quan Tổng cục.' },
-      { rank: 'Đại tá', stars: '★★★★ (1 gạch lớn)', year: 2044, age: 44, coeff: 8.00, salary: 20240000, yearsToNext: null, current: false, note: 'Niên hạn 4 năm — đỉnh cao sự nghiệp sĩ quan chỉ huy/kỹ thuật.' }
+      { rank: 'Thiếu tá', stars: '★ (2 vạch)', year: 2032, age: 32, coeff: 6.00, salary: 15180000, yearsToNext: 4, current: false, note: 'Niên hạn 4 năm — bước ngoặt cán bộ quản lý cấp Phân xưởng / Phòng kỹ thuật.' },
+      { rank: 'Trung tá', stars: '★★ (2 vạch)', year: 2036, age: 36, coeff: 6.60, salary: 16698000, yearsToNext: 4, current: false, note: 'Niên hạn 4 năm — chủ trì đề tài cấp Tổng cục, điều hành dự án lưỡng dụng trọng điểm.' },
+      { rank: 'Thượng tá', stars: '★★★ (2 vạch)', year: 2040, age: 40, coeff: 7.30, salary: 18469000, yearsToNext: 4, current: false, note: 'Niên hạn 4 năm — cán bộ chủ chốt cấp Nhà máy / Cơ quan Tổng cục.' },
+      { rank: 'Đại tá', stars: '★★★★ (2 vạch)', year: 2044, age: 44, coeff: 8.00, salary: 20240000, yearsToNext: null, current: false, note: 'Niên hạn 4 năm — đỉnh cao sự nghiệp sĩ quan chỉ huy/kỹ thuật.' }
     ];
 
     const CAREER_MILESTONES = [
       { id: 'c1', pillar: 'Chính trị & Đảng', title: 'Đảng viên hoàn thành tốt/xuất sắc nhiệm vụ hằng năm, giữ vững bản lĩnh chính trị' },
       { id: 'c2', pillar: 'Chính trị & Đảng', title: 'Không vi phạm kỷ luật quân đội, an toàn giao thông và quy định bảo mật thông tin' },
       { id: 'c3', pillar: 'Chuyên môn & Sáng kiến', title: 'Chủ trì hoặc đồng tác giả tối thiểu 1 sáng kiến cải tiến kỹ thuật/năm (hướng tới Giải thưởng Sao Mai / TTST)' },
-      { id: 'c4', pillar: 'Chuyên môn & Sáng kiến', title: 'Làm chủ công nghệ lõi tại đơn vị (SMT, mạch cao tần, quang điện tử EOP 2+, QA/QC)' },
+      { id: 'c4', pillar: 'Chuyên môn & Sáng kiến', title: 'Làm chủ công nghệ lõi tại đơn vị (SMT, mạch cao tần, quang điện tử, QA/QC)' },
       { id: 'c5', pillar: 'Quản lý & Chức vụ', title: 'Phấn đấu vào quy hoạch chức vụ có trần quân hàm cao hơn (Trưởng/Phó bộ phận, Quản đốc...)' },
       { id: 'c6', pillar: 'Quản lý & Chức vụ', title: 'Đạt danh hiệu Chiến sĩ thi đua cơ sở (tạo lợi thế lớn xét thăng quân hàm trước thời hạn)' },
       { id: 'c7', pillar: 'Học vấn & Chuyển đổi số', title: 'Học nâng cao trình độ (Thạc sĩ kỹ thuật/Quản lý công nghiệp hoặc chứng chỉ chuyên sâu)' },

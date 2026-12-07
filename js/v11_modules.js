@@ -18,7 +18,7 @@ function syncDynamicLabelsV11() {
   });
 }
 
-// ==================== PHASE 2: DEEP MICRO-LEARNING (12 POCKET TEXTBOOKS) ====================
+// ==================== PHASE 2: DEEP MICRO-LEARNING (18 CHUYÊN ĐỀ — render thực tế ở v12) ====================
 function renderMicroLibraryV11() {
   const readMap = state.microRead || {};
   const filter = state.microFilter || 'all';
@@ -60,7 +60,7 @@ function renderMicroLibraryV11() {
           <div class="mt-2.5 pt-2.5 border-t border-stone-200/80 dark:border-olive-800 space-y-2 text-[11px] leading-relaxed">
             <div><strong class="text-olive-900 dark:text-white">1. Bản chất kỹ thuật:</strong> <span class="text-stone-600 dark:text-olive-200">${escapeHtml(m.core)}</span></div>
             <div class="p-2 rounded-lg bg-white/90 dark:bg-olive-900/70 border border-stone-200 dark:border-olive-700"><strong class="text-olive-900 dark:text-brass-300">2. Ngưỡng chuẩn / Công thức:</strong> <span class="text-stone-700 dark:text-olive-100">${escapeHtml(m.formula)}</span></div>
-            <div><strong class="text-olive-900 dark:text-white">3. Tình huống thực tế tại Z181:</strong> <span class="text-stone-600 dark:text-olive-200">${escapeHtml(m.z181Case)}</span></div>
+            <div><strong class="text-olive-900 dark:text-white">3. Tình huống minh họa (giả định):</strong> <span class="text-stone-600 dark:text-olive-200">${escapeHtml(m.z181Case)}</span></div>
             <div class="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
               <div class="font-bold text-emerald-900 dark:text-emerald-300 mb-1">4. Checklist áp dụng trong ca:</div>
               <ul class="list-disc pl-4 space-y-0.5 text-stone-700 dark:text-olive-200">
@@ -84,32 +84,14 @@ function calcMslLookup() {
     <div><strong>Floor Life (phơi ngoài khí):</strong> <span class="text-olive-900 dark:text-brass-300 font-bold">${escapeHtml(info.floor)}</span></div>
     <div><strong>Sấy ở 125°C (khay chịu nhiệt):</strong> ${escapeHtml(info.bake125)}</div>
     <div><strong>Sấy ở 90°C (băng cuộn):</strong> ${escapeHtml(info.bake90)}</div>
+    <div class="text-[11px] text-stone-500 dark:text-olive-300">Thời gian sấy là xấp xỉ — đối chiếu Bảng 4-1 J-STD-033 theo độ dày thân, mức vượt floor life và nhiệt độ chịu được của khay/cuộn (nhiều cuộn băng chỉ chịu 40°C).</div>
     <div class="text-[11px] text-stone-600 dark:text-olive-200 pt-1 border-t border-olive-200/70 dark:border-olive-700">${escapeHtml(info.rule)}</div>
   `;
 }
 
 function calcIpcClearance() {
-  const vEl = document.getElementById('ipcVoltInput');
-  const lEl = document.getElementById('ipcLayerSelect');
-  const out = document.getElementById('ipcClearanceResult');
-  if (!vEl || !lEl || !out) return;
-  const v = Math.max(0, Number(vEl.value) || 0);
-  const layer = lEl.value || 'extCoated';
-  let minMm = 0;
-  if (v <= 500) {
-    const row = IPC_CLEARANCE_TABLE.find(r => v <= r.maxV) || IPC_CLEARANCE_TABLE[IPC_CLEARANCE_TABLE.length - 1];
-    minMm = row[layer];
-  } else {
-    const base = IPC_CLEARANCE_TABLE[IPC_CLEARANCE_TABLE.length - 1][layer];
-    const perV = layer === 'internal' ? 0.0025 : (layer === 'extCoated' ? 0.00305 : 0.005);
-    minMm = base + (v - 500) * perV;
-  }
-  const minMil = minMm / 0.0254;
-  const safeMm = minMm * 1.25;
-  out.innerHTML = `
-    <div>Khoảng cách tối thiểu (IPC-2221): <strong class="text-olive-900 dark:text-brass-300 text-sm">${minMm.toFixed(2)} mm</strong> (${minMil.toFixed(1)} mil)</div>
-    <div class="text-[11px] text-stone-600 dark:text-olive-200">Khuyến nghị khí tài nhiệt đới (+25%): <strong>${safeMm.toFixed(2)} mm</strong> (${(safeMm / 0.0254).toFixed(1)} mil).</div>
-  `;
+  // v12.3: logic thống nhất tại calcIpcClearanceV12 (bảng IPC-2221B đủ cột B1–B4, A5–A7)
+  if (typeof calcIpcClearanceV12 === 'function') return calcIpcClearanceV12();
 }
 
 function calcCpkFpy() {
@@ -133,7 +115,7 @@ function calcCpkFpy() {
     const cpk = Math.min(cpu, cpl);
     let verdict = 'Chưa đạt (< 1,00 — cần hiệu chỉnh ngay)';
     let vCls = 'text-red-700 dark:text-red-300';
-    if (cpk >= 1.67) { verdict = 'Xuất sắc (≥ 1,67 — đạt chuẩn quân sự cao)'; vCls = 'text-emerald-700 dark:text-emerald-300'; }
+    if (cpk >= 1.67) { verdict = 'Rất tốt (≥ 1,67 — mức yêu cầu thường gặp cho đặc tính quan trọng theo thông lệ ngành)'; vCls = 'text-emerald-700 dark:text-emerald-300'; }
     else if (cpk >= 1.33) { verdict = 'Đạt chuẩn sản xuất loạt (≥ 1,33)'; vCls = 'text-emerald-700 dark:text-emerald-300'; }
     else if (cpk >= 1.0) { verdict = 'Mấp mé biên (1,00–1,32 — cần kiểm soát chặt)'; vCls = 'text-amber-700 dark:text-amber-300'; }
     cpkHtml = `<div>Chỉ số năng lực quy trình <strong>Cpk = ${cpk.toFixed(2)}</strong> · <span class="font-bold ${vCls}">${verdict}</span></div>`;
@@ -328,10 +310,10 @@ function renderPromoReadiness() {
       <div class="p-3 rounded-xl bg-olive-900 text-white border border-olive-700">
         <div class="text-[10px] uppercase text-brass-300 font-bold">Chỉ số sẵn sàng → ${escapeHtml(nextRank)}</div>
         <div class="text-2xl font-extrabold text-brass-300 mt-0.5">${score}%</div>
-        <div class="text-[10px] text-olive-200 mt-0.5">Tổng hợp tự động từ 4 trụ cột</div>
+        <div class="text-[10px] text-olive-200 mt-0.5">Chỉ số tự theo dõi (tham khảo) — không phải tiêu chuẩn xét thăng quân hàm</div>
       </div>
       <div class="p-3 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800">
-        <div class="text-[10px] text-stone-500 dark:text-olive-300 font-semibold">Tiêu chí quân hàm</div>
+        <div class="text-[10px] text-stone-500 dark:text-olive-300 font-semibold">Mốc tự đánh giá</div>
         <div class="text-base font-extrabold text-olive-900 dark:text-white mt-0.5">${careerDone}/${CAREER_MILESTONES.length} (${careerPct}%)</div>
         <div class="text-[10px] text-stone-500 dark:text-olive-400">4 trụ cột hành động</div>
       </div>
@@ -359,7 +341,7 @@ function renderFitnessPlanRecommendation() {
   const el = document.getElementById('fitPlanContainer');
   if (!el) return;
   const r100 = parseNum(document.getElementById('fitRun100')?.value, 14.2);
-  const r3000 = parseNum(document.getElementById('fitRun3000')?.value, 14.5);
+  const r3000 = parseRunMinutes(document.getElementById('fitRun3000')?.value, 14.5);
   const pull = Math.max(0, parseNum(document.getElementById('fitPullups')?.value, 12));
   const swim = parseNum(document.getElementById('fitSwim100')?.value, 145);
 
@@ -533,6 +515,17 @@ function initV11Events() {
     saveState();
     renderRentBuy();
   });
+  // v12.3: tốc độ tăng giá nhà & phí bảo trì do người dùng nhập (trước đây cố định 4%/năm, bỏ qua phí)
+  document.getElementById('rbAppRate')?.addEventListener('input', e => {
+    state.rentBuy.appRate = Math.max(-5, Math.min(15, parseNum(e.target.value, 3)));
+    saveState();
+    renderRentBuy();
+  });
+  document.getElementById('rbMaintPct')?.addEventListener('input', e => {
+    state.rentBuy.maintPct = Math.max(0, Math.min(5, parseNum(e.target.value, 0.5)));
+    saveState();
+    renderRentBuy();
+  });
 
   // Invest include VN fees toggle
   document.getElementById('toggleIncludeFees')?.addEventListener('change', e => {
@@ -548,9 +541,7 @@ function initV11Events() {
     setVal('polBhxhRate', 8);
     setVal('polPitSelf', PIT_SELF_DEFAULT);
     setVal('polPitDep', PIT_DEP_DEFAULT);
-    setVal('polPitMode', '7tier');
-    const pitEl = document.getElementById('polPitMode');
-    if (pitEl) pitEl.dispatchEvent(new Event('change'));
+    setVal('polPitMode', '5tier');
     showToast('Đã điền chuẩn pháp lý 2026 — bấm "Lưu Hồ sơ" để áp dụng');
   });
 }

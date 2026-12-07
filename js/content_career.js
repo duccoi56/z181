@@ -443,7 +443,7 @@ function getDynamicLearningTracks(baseYear) {
   return {
     tech: [
       { year: `Năm ${y1} (Nền tảng lõi Z181)`, items: [
-        { id: 'lt1', text: 'Thành thạo đọc datasheet & tiêu chuẩn IPC-A-610 Class 3, J-STD-033 (MSL), ESD và thông số lõi ống EOP 2+.' },
+        { id: 'lt1', text: 'Thành thạo đọc datasheet & tiêu chuẩn IPC-A-610 Class 3, J-STD-033 (MSL), ESD và thông số linh kiện quang điện tử.' },
         { id: 'lt2', text: 'Hoàn thành 120 thuật ngữ tiếng Anh kỹ thuật SMT/Quang điện tử/RF và đọc báo cáo lỗi bằng tiếng Anh.' }
       ]},
       { year: `Năm ${y2} (Chuyên sâu & Tự động hóa)`, items: [

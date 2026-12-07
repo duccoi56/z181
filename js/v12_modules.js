@@ -1,6 +1,18 @@
 // La Bàn Sĩ Quan Trẻ — Z181 (v12) · Full 6-Stage Deep Content & Engineering Upgrade Module
 // Extends app.js & v11_modules.js cleanly with zero regressions.
 
+// v12.3: xáo thứ tự hiển thị phương án theo hạt giống cố định (ổn định giữa các lần mở, nhưng đáp án đúng
+// không còn luôn nằm ở cùng một vị trí). Chỉ số lưu trong state vẫn là chỉ số gốc → tương thích dữ liệu cũ.
+function stableShuffleOrder(seedStr, n) {
+  let h = 2166136261;
+  const s = String(seedStr);
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const rnd = () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  return order;
+}
+
 // ==================== STAGE 1: ACCURATE ENGINEERING & TAX CALCULATORS ====================
 
 // 1A. Upgraded PCB Trace Calculator (IPC-2221 + Trace Length + Resistance + Voltage Drop + Power Loss)
@@ -19,8 +31,9 @@ function calcPcbTraceV12() {
   const widthMm = widthMil * 0.0254;
   const safeMm = widthMm * 1.2;
 
-  // Copper resistivity at (25 + dT)°C: rho = 1.724e-8 * (1 + 0.00393 * dT) Ohm·m
-  const rho = 1.724e-8 * (1 + 0.00393 * dT);
+  // Điện trở suất đồng: ρ20 = 1,724e-8 Ω·m tại 20°C, α = 0,00393/°C.
+  // Nhiệt độ dây dẫn giả định = môi trường 25°C + độ tăng nhiệt dT → ΔT so với 20°C = 5 + dT.
+  const rho = 1.724e-8 * (1 + 0.00393 * (5 + dT));
   const thickM = (oz * 35e-6); // 1 oz ≈ 35 µm
   const widthM = safeMm * 1e-3;
   const lenM = lenMm * 1e-3;
@@ -39,7 +52,17 @@ function calcPcbTraceV12() {
   `;
 }
 
-// 1B. Upgraded IPC-2221 Clearance vs. Creepage + Altitude + High-Voltage EOP Warning
+// 1B. IPC-2221B Clearance (Table 6-1) — đủ cột B1/B2/B3/B4/A5/A6/A7, độ cao > 3.050 m dùng cột B3 thật
+function getIpcClearanceMm(v, col) {
+  const t = IPC_CLEARANCE_TABLE;
+  if (!t[0][col]) col = 'A5';
+  if (v <= 500) {
+    const row = t.find(r => v <= r.maxV) || t[t.length - 1];
+    return row[col];
+  }
+  return t[t.length - 1][col] + (v - 500) * (IPC_CLEARANCE_PER_V[col] || 0.005);
+}
+
 function calcIpcClearanceV12() {
   const vEl = document.getElementById('ipcVoltInput');
   const lEl = document.getElementById('ipcLayerSelect');
@@ -48,33 +71,29 @@ function calcIpcClearanceV12() {
   if (!vEl || !lEl || !out) return;
 
   const v = Math.max(0, Number(vEl.value) || 0);
-  const layer = lEl.value || 'extCoated';
+  // Tương thích giá trị cũ (internal / extUncoated / extCoated)
+  const legacy = { internal: 'B1', extUncoated: 'B2', extCoated: 'A5' };
+  let col = legacy[lEl.value] || lEl.value || 'A5';
   const highAlt = !!(altEl && altEl.checked);
+  // Chỉ đồng trần bên ngoài (B2) phụ thuộc độ cao → chuyển sang cột B3; các cột phủ/lớp trong áp dụng mọi độ cao
+  const altApplied = highAlt && col === 'B2';
+  if (altApplied) col = 'B3';
 
-  let minMm = 0;
-  if (v <= 500) {
-    const row = IPC_CLEARANCE_TABLE.find(r => v <= r.maxV) || IPC_CLEARANCE_TABLE[IPC_CLEARANCE_TABLE.length - 1];
-    minMm = row[layer];
-  } else {
-    const base = IPC_CLEARANCE_TABLE[IPC_CLEARANCE_TABLE.length - 1][layer];
-    const perV = layer === 'internal' ? 0.0025 : (layer === 'extCoated' ? 0.00305 : 0.005);
-    minMm = base + (v - 500) * perV;
-  }
-
-  // Altitude factor > 3050m (IPC-2221B air density derating ~1.48x for uncoated external)
-  const altFactor = (highAlt && layer === 'extUncoated') ? 1.48 : 1.0;
-  const clearanceMm = minMm * altFactor;
-  // Creepage (surface tracking distance for tropical humid PD2/PD3 FR4 CTI 175-400)
-  const creepageFactor = layer === 'internal' ? 1.0 : (layer === 'extCoated' ? 1.35 : 1.8);
-  const creepageMm = Math.max(clearanceMm, clearanceMm * creepageFactor);
+  const clearanceMm = getIpcClearanceMm(v, col);
+  const label = (typeof IPC_CLEARANCE_LABELS !== 'undefined' && IPC_CLEARANCE_LABELS[col]) || col;
+  const altNote = highAlt && !altApplied
+    ? '<div class="text-[11px] text-stone-500 dark:text-olive-300">Độ cao chỉ làm thay đổi cột đồng trần bên ngoài (B2 → B3); cột đang chọn áp dụng cho mọi độ cao.</div>'
+    : '';
 
   const hvNote = v > 500
-    ? '<div class="text-[11px] text-amber-800 dark:text-amber-300 font-semibold pt-1">⚠ Dải cao áp (>500V / nguồn EOP): Bắt buộc bo tròn góc đồng, xẻ rãnh PCB Slot ≥ 2 mm và đổ keo Potting khử bọt chân không 2 lần.</div>'
-    : '<div class="text-[11px] text-stone-500 dark:text-olive-300">Lưu ý: Khí hậu nhiệt đới ẩm VN (80–95% RH) luôn kiểm tra đồng thời cả Clearance (không khí) và Creepage (bề mặt).</div>';
+    ? '<div class="text-[11px] text-amber-800 dark:text-amber-300 font-semibold pt-1">⚠ Dải cao áp (>500 V): giá trị = hàng 301–500 V + phần vượt × hệ số mm/V. Nên tham khảo thêm (không phải yêu cầu của IPC-2221): bo tròn góc đồng, xẻ rãnh PCB, phủ/đổ keo cách điện theo hồ sơ thiết kế được duyệt.</div>'
+    : '';
 
   out.innerHTML = `
-    <div>Clearance (Khe hở không khí): <strong class="text-olive-900 dark:text-brass-300 text-sm">${clearanceMm.toFixed(2)} mm</strong> (${(clearanceMm / 0.0254).toFixed(1)} mil)${altFactor > 1 ? ' <span class="text-[10px] text-amber-700">[Hệ số độ cao ×1,48]</span>' : ''}</div>
-    <div class="text-[11px] text-stone-700 dark:text-olive-100">Creepage khuyến nghị (Bề mặt nhiệt đới ẩm): <strong>${creepageMm.toFixed(2)} mm</strong> (${(creepageMm / 0.0254).toFixed(1)} mil)</div>
+    <div class="text-[11px] text-stone-600 dark:text-olive-200">Cột áp dụng: <strong>${label}</strong></div>
+    <div>Clearance tối thiểu (khe hở giữa 2 dây dẫn): <strong class="text-olive-900 dark:text-brass-300 text-sm">${clearanceMm.toFixed(2)} mm</strong> (${(clearanceMm / 0.0254).toFixed(1)} mil)${altApplied ? ' <span class="text-[11px] text-amber-700 dark:text-amber-300">[cột B3 &gt; 3.050 m]</span>' : ''}</div>
+    ${altNote}
+    <div class="text-[11px] text-stone-600 dark:text-olive-200">Creepage (đường rò bề mặt): IPC-2221 <strong>không</strong> quy định — tra IEC 60664-1 theo nhóm vật liệu (CTI) và mức ô nhiễm; khí hậu nóng ẩm thường chọn mức ô nhiễm 3 nếu không phủ bảo vệ.</div>
     ${hvNote}
   `;
 }
@@ -83,10 +102,14 @@ function calcIpcClearanceV12() {
 function calcCpkFpyV12() {
   const out = document.getElementById('cpkResult');
   if (!out) return;
-  const usl = Number(document.getElementById('cpkUsl')?.value);
-  const lsl = Number(document.getElementById('cpkLsl')?.value);
-  const mean = Number(document.getElementById('cpkMean')?.value);
-  const std = Number(document.getElementById('cpkStd')?.value);
+  const readOptNum = id => {
+    const raw = (document.getElementById(id)?.value ?? '').trim();
+    return raw === '' ? NaN : Number(raw);
+  };
+  const usl = readOptNum('cpkUsl');
+  const lsl = readOptNum('cpkLsl');
+  const mean = readOptNum('cpkMean');
+  const std = readOptNum('cpkStd');
   const pass = Math.max(0, parseNum(document.getElementById('cpkPass')?.value, 0));
   const total = Math.max(1, parseNum(document.getElementById('cpkTotal')?.value, 1));
   const opp = Math.max(1, parseNum(document.getElementById('cpkOpp')?.value, 100));
@@ -94,22 +117,28 @@ function calcCpkFpyV12() {
     ? '<div class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">⚠ Số bo đạt vượt tổng số bo kiểm tra — đã tự giới hạn FPY ở 100%.</div>'
     : '';
 
-  const fpy = Math.min(100, (pass / total) * 100);
-  const defects = Math.max(0, total - pass);
-  const ppm = Math.round((defects / total) * 1000000);
-  const dpmoExact = (defects / (total * opp)) * 1000000;
-  const dpmo = Math.round(dpmoExact);
+  const fpyRatio = Math.min(1, pass / total);
+  const fpy = fpyRatio * 100;
+  const failBoards = Math.max(0, total - pass);
+  const ppm = Math.round((failBoards / total) * 1000000);
 
-  // Approximate Sigma Level (with 1.5 sigma long-term shift)
+  // Ước tính DPMO theo mô hình Poisson từ FPY (DPU = -ln(FPY)) để không đánh giá thấp lỗi khi nhiều bo hỏng
+  let dpmoExact = 0;
+  let dpmo = 0;
   let sigmaStr = '≥ 6,0σ';
-  if (dpmoExact > 0) {
-    const yieldProb = 1 - (dpmoExact / 1000000);
-    // Rational approx for inverse normal (Abramowitz & Stegun)
-    const p = Math.min(0.9999999, Math.max(0.0000001, yieldProb));
-    const q = p > 0.5 ? 1 - p : p;
+  if (fpyRatio <= 0) {
+    dpmoExact = 1000000;
+    dpmo = 1000000;
+    sigmaStr = '0,00σ (0% đạt)';
+  } else if (fpyRatio < 1) {
+    const dpu = -Math.log(fpyRatio);
+    dpmoExact = Math.min(1000000, (dpu / opp) * 1000000);
+    dpmo = Math.round(dpmoExact);
+    const yieldProb = Math.max(0.0000001, Math.min(0.9999999, 1 - (dpmoExact / 1000000)));
+    const q = yieldProb > 0.5 ? 1 - yieldProb : yieldProb;
     const t = Math.sqrt(-2 * Math.log(q));
     let z = t - (2.515517 + 0.802853 * t + 0.010328 * t * t) / (1 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t);
-    if (p < 0.5) z = -z;
+    if (yieldProb < 0.5) z = -z;
     sigmaStr = `${Math.max(0, (z + 1.5)).toFixed(2)}σ`;
   }
 
@@ -120,7 +149,7 @@ function calcCpkFpyV12() {
     const cpk = Math.min(cpu, cpl);
     let verdict = 'Chưa đạt (< 1,00 — cần hiệu chỉnh ngay)';
     let vCls = 'text-red-700 dark:text-red-300';
-    if (cpk >= 1.67) { verdict = 'Xuất sắc (≥ 1,67 — đạt chuẩn quân sự cao)'; vCls = 'text-emerald-700 dark:text-emerald-300'; }
+    if (cpk >= 1.67) { verdict = 'Rất tốt (≥ 1,67 — mức yêu cầu thường gặp cho đặc tính quan trọng theo thông lệ ngành)'; vCls = 'text-emerald-700 dark:text-emerald-300'; }
     else if (cpk >= 1.33) { verdict = 'Đạt chuẩn công nghiệp (≥ 1,33)'; vCls = 'text-emerald-700 dark:text-emerald-300'; }
     else if (cpk >= 1.0) { verdict = 'Sát biên (1,00–1,32 — cần kiểm soát SPC chặt)'; vCls = 'text-amber-700 dark:text-amber-300'; }
     cpkHtml = `<div>Chỉ số Cpk: <strong class="text-sm text-olive-900 dark:text-brass-300">${cpk.toFixed(2)}</strong> <span class="text-[11px] font-semibold ${vCls}">— ${verdict}</span></div>`;
@@ -134,15 +163,16 @@ function calcCpkFpyV12() {
   `;
 }
 
-// 1D. Upgraded Vietnam PIT (Supports 7-bracket current vs 5-bracket reform)
+// 1D. Vietnam PIT — 5 bậc theo Luật Thuế TNCN số 109/2025/QH15 (mặc định, kỳ tính thuế 2026)
+//     7 bậc cũ (Luật 2007 sửa đổi) chỉ giữ để đối chiếu.
 function calcVietnamPitV12(taxableIncome) {
   if (taxableIncome <= 0) return 0;
-  const mode = (state.policy && state.policy.pitMode) || '7tier';
+  const mode = (state.policy && state.policy.pitMode) || '5tier';
   const brackets = mode === '5tier'
     ? [
         [10000000, 0.05],
-        [30000000, 0.15],
-        [60000000, 0.25],
+        [30000000, 0.10],
+        [60000000, 0.20],
         [100000000, 0.30],
         [Infinity, 0.35]
       ]
@@ -220,7 +250,7 @@ function renderMicroLibraryV12() {
           <div class="mt-2.5 pt-2.5 border-t border-stone-200 dark:border-olive-700 space-y-2.5 text-[11px] leading-relaxed">
             <div><strong class="text-olive-900 dark:text-brass-300">1. Nguyên lý cốt lõi:</strong> <span class="text-stone-700 dark:text-olive-100">${escapeHtml(m.core)}</span></div>
             <div class="p-2 rounded-lg bg-white dark:bg-olive-900/70 border border-stone-200 dark:border-olive-700"><strong class="text-olive-900 dark:text-brass-300">2. Công thức / Ngưỡng vàng:</strong> <span class="text-stone-700 dark:text-olive-100">${escapeHtml(m.formula)}</span></div>
-            <div class="p-2 rounded-lg bg-brass-50/70 dark:bg-brass-500/10 border border-brass-200 dark:border-brass-500/30"><strong class="text-brass-900 dark:text-brass-300">3. Tình huống thực tế tại Z181:</strong> <span class="text-stone-700 dark:text-olive-100">${escapeHtml(m.z181Case)}</span></div>
+            <div class="p-2 rounded-lg bg-brass-50/70 dark:bg-brass-500/10 border border-brass-200 dark:border-brass-500/30"><strong class="text-brass-900 dark:text-brass-300">3. Tình huống minh họa (giả định):</strong> <span class="text-stone-700 dark:text-olive-100">${escapeHtml(m.z181Case)}</span></div>
             <div>
               <strong class="text-olive-900 dark:text-brass-300">4. Checklist áp dụng ngay trên chuyền:</strong>
               <ul class="list-disc pl-4 mt-1 space-y-0.5 text-stone-700 dark:text-olive-200">
@@ -239,7 +269,8 @@ function renderMicroLibraryV12() {
                     <div class="space-y-1.5 pb-2 ${qi < qList.length - 1 ? 'border-b border-stone-200 dark:border-olive-800' : ''}">
                       <div class="font-semibold text-stone-800 dark:text-olive-100">Câu ${qi + 1}: ${escapeHtml(qItem.q)}</div>
                       <div class="space-y-1">
-                        ${qItem.opts.map((opt, oi) => {
+                        ${stableShuffleOrder(key, qItem.opts.length).map(oi => {
+                          const opt = qItem.opts[oi];
                           let cls = 'bg-stone-50 dark:bg-olive-950/50 border-stone-200 dark:border-olive-700 text-stone-700 dark:text-olive-200 hover:border-olive-500';
                           if (hasChosen) {
                             if (oi === qItem.ans) cls = 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
@@ -320,7 +351,8 @@ function renderWorkScenariosV12() {
         </div>
         ${sc.context ? `<p class="text-xs text-stone-600 dark:text-olive-300 italic leading-relaxed">${escapeHtml(sc.context)}</p>` : ''}
         <div class="space-y-1.5">
-          ${sc.options.map((opt, idx) => {
+          ${stableShuffleOrder(sc.id, sc.options.length).map((idx, pos) => {
+            const opt = sc.options[idx];
             let btnCls = 'bg-white dark:bg-olive-900 border-stone-200 dark:border-olive-700 text-stone-700 dark:text-olive-200 hover:border-olive-500';
             if (hasAnswered) {
               if (opt.best) btnCls = 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
@@ -328,7 +360,7 @@ function renderWorkScenariosV12() {
             }
             return `
               <button type="button" data-sc-id="${sc.id}" data-opt-idx="${idx}" class="w-full text-left p-2.5 rounded-xl border text-xs leading-relaxed transition-colors ${btnCls}">
-                <div>${String.fromCharCode(65 + idx)}. ${escapeHtml(opt.text)}</div>
+                <div>${String.fromCharCode(65 + pos)}. ${escapeHtml(opt.text)}</div>
                 ${hasAnswered && opt.tradeoff ? `<div class="mt-1 text-[10px] opacity-85 font-normal">⚖ Đánh đổi: ${escapeHtml(opt.tradeoff)}</div>` : ''}
               </button>
             `;
@@ -362,7 +394,7 @@ const TEMPLATE_CONFIG_V12 = {
     e2: 'Khả năng nhân rộng (Quốc phòng & Lưỡng dụng)', pe2: 'Chỉ cần thay mặt nạ định vị (<15% chi phí) để áp dụng cho 3 dòng sản phẩm lưỡng dụng khác.'
   },
   capa8d: {
-    l1: 'Sản phẩm / Mã lô phát sinh lỗi', p1: 'Bo điều khiển EOP — Lô #2026-08 (200 bo)',
+    l1: 'Sản phẩm / Mã lô phát sinh lỗi', p1: 'Bo mạch điều khiển — Lô [số lô] (200 bo)',
     l2: 'D2 — Mô tả sai lỗi (5W2H) & Tỷ lệ lỗi', p2: 'Phát hiện 6/200 bo (3%) chập chân IC QFN sau lò reflow tại ca sáng 07/12.',
     l3: 'D5–D6 — Hành động khắc phục vĩnh viễn & Kiểm chứng', p3: 'Cài chu kỳ lau mặt dưới stencil tự động sau mỗi 5 bo, đặt ngưỡng cảnh báo SPI; kiểm chứng 100 bo sau sửa đạt 0 lỗi.',
     e1: 'D3 — Khoanh vùng (Số lượng cách ly & Sàng lọc)', pe1: 'Đã cách ly 100% 200 bo trên chuyền và kho, soi X-ray 100% loại 6 bo lỗi trong vòng 12 giờ.',
@@ -376,21 +408,21 @@ const TEMPLATE_CONFIG_V12 = {
     e2: 'Ghi chú thiết bị đo & An toàn bảo mật', pe2: 'Đã tắt nguồn lò reflow, kiểm tra tem hiệu chuẩn máy hiện sóng, khóa tủ tài liệu kỹ thuật.'
   },
   calib: {
-    l1: 'Tên thiết bị cần hiệu chuẩn / Vật tư đề xuất', p1: 'Máy hiện sóng số Tektronix 200 MHz (Mã TS: Z181-OSC-04)',
+    l1: 'Tên thiết bị cần hiệu chuẩn / Vật tư đề xuất', p1: 'Máy hiện sóng số 200 MHz (mã tài sản theo sổ đơn vị)',
     l2: 'Căn cứ & Tính cấp thiết', p2: 'Tem hiệu chuẩn hiện tại hết hạn ngày 25/12; cần phục vụ nghiệm thu KCS lô khí tài Quý I.',
-    l3: 'Phương án kỹ thuật & Biện pháp duy trì tiến độ', p3: 'Gửi hiệu chuẩn tại Trung tâm Đo lường TC CNQP (5 ngày); tạm dùng máy dự phòng Z181-OSC-02 còn hạn.',
+    l3: 'Phương án kỹ thuật & Biện pháp duy trì tiến độ', p3: 'Gửi hiệu chuẩn tại Trung tâm Đo lường TC CNQP (5 ngày); tạm dùng máy dự phòng còn hạn hiệu chuẩn.',
     e1: 'Số lượng / Mã hiệu & Dự toán kinh phí', pe1: '01 thiết bị · Dự toán: 3,5 triệu đ (Nguồn kinh phí đảm bảo kỹ thuật thường xuyên).',
     e2: 'Thời hạn yêu cầu hoàn thành', pe2: 'Trước ngày 20/12 để kịp lịch nghiệm thu KCS.'
   },
   ttst: {
-    l1: 'Tên đề tài / Sáng kiến cấp Tổng cục (TTST)', p1: 'Hệ thống đo kiểm tự động thông số nguồn cao áp & xuất báo cáo SPC cho khí tài nhìn đêm',
+    l1: 'Tên đề tài / Sáng kiến cấp Tổng cục (TTST)', p1: 'Hệ thống đo kiểm tự động thông số nguồn cao áp & xuất báo cáo SPC',
     l2: 'Tính cấp thiết & Tính mới so với hiện trạng', p2: 'Khắc phục hoàn toàn đo thủ công mất an toàn cao áp và tự chủ 100% phần mềm thay thiết bị nhập ngoại.',
     l3: 'Giải pháp kỹ thuật cốt lõi & Mức độ nội địa hóa', p3: 'Tích hợp khối chia áp chính xác 1000:1, cách ly quang, điều khiển Python/SCPI; nội địa hóa 85% phần cứng & 100% mã nguồn.',
     e1: 'Kết quả thử nghiệm & Hiệu quả quốc phòng – kinh tế', pe1: 'Thử nghiệm đạt trên 300 cụm, đạt chuẩn MIL-STD-810H; tiết kiệm 320 triệu đ/năm so với nhập thiết bị ngoại.',
     e2: 'Định hướng nhân rộng & Công bố khoa học', pe2: 'Áp dụng cho toàn khối Quang điện tử Z181 và gửi 01 bài báo IMRaD đăng Tạp chí CNQP & Kinh tế.'
   },
   review: {
-    l1: 'Nhiệm vụ chuyên môn trọng tâm đã chủ trì', p1: 'Phụ trách công nghệ SMT/QA dây chuyền khí tài quang điện tử và đơn hàng kinh tế lưỡng dụng',
+    l1: 'Nhiệm vụ chuyên môn trọng tâm đã chủ trì', p1: 'Phụ trách công nghệ SMT/QA dây chuyền sản phẩm quốc phòng và hàng kinh tế',
     l2: 'Kết quả nổi bật có số liệu định lượng', p2: 'Đảm bảo 100% tiến độ 12 lô nghiệm thu KCS, nâng FPY trung bình từ 95,4% lên 98,6%.',
     l3: 'Sáng kiến, học tập & Phương hướng năm tới', p3: 'Chủ trì 01 sáng kiến Giải thưởng Sao Mai; hoàn thành học phần Cao học và nâng chuẩn tiếng Anh kỹ thuật.',
     e1: 'Phẩm chất chính trị, kỷ luật & Bảo mật', pe1: 'Chấp hành nghiêm kỷ luật Quân đội, 0 vi phạm bảo mật/ATGT; tích cực sinh hoạt Chi bộ và rèn thể lực đạt Giỏi.',
@@ -434,7 +466,7 @@ function syncTemplateFieldsV12() {
   setLbl('lblTplProposal', cfg.l3);
   setLbl('lblTplExtra1', cfg.e1);
   setLbl('lblTplExtra2', cfg.e2);
-  const setPh = (id, ph) => { const el = document.getElementById(id); if (el) el.placeholder = ph; };
+  const setPh = (id, ph) => { const el = document.getElementById(id); if (el) el.placeholder = 'Ví dụ: ' + ph; };
   setPh('tplSubject', cfg.p1);
   setPh('tplFact', cfg.p2);
   setPh('tplProposal', cfg.p3);
@@ -454,15 +486,19 @@ function renderTemplatePreviewV12() {
   });
 
   const cfg = TEMPLATE_CONFIG_V12[tpl] || TEMPLATE_CONFIG_V12.bluf;
-  const val = (id, fallback) => {
+  // Ô bỏ trống → chèn nhãn [CẦN ĐIỀN: …] thay vì chép số liệu ví dụ (tránh số liệu giả trong văn bản thật)
+  let missingCount = 0;
+  const val = (id, label) => {
     const el = document.getElementById(id);
-    return (el && el.value.trim()) ? el.value.trim() : fallback;
+    if (el && el.value.trim()) return el.value.trim();
+    missingCount++;
+    return `[CẦN ĐIỀN: ${label}]`;
   };
-  const subj = val('tplSubject', cfg.p1);
-  const fact = val('tplFact', cfg.p2);
-  const prop = val('tplProposal', cfg.p3);
-  const ex1 = val('tplExtra1', cfg.pe1);
-  const ex2 = val('tplExtra2', cfg.pe2);
+  const subj = val('tplSubject', cfg.l1);
+  const fact = val('tplFact', cfg.l2);
+  const prop = val('tplProposal', cfg.l3);
+  const ex1 = val('tplExtra1', cfg.e1);
+  const ex2 = val('tplExtra2', cfg.e2);
 
   const today = getTodayKey();
   const prof = state.profile || DEFAULT_STATE.profile;
@@ -490,6 +526,13 @@ function renderTemplatePreviewV12() {
 
   const prev = document.getElementById('templatePreview');
   if (prev) prev.textContent = out;
+  const warn = document.getElementById('tplMissingWarn');
+  if (warn) {
+    warn.classList.toggle('hidden', missingCount === 0);
+    warn.textContent = missingCount
+      ? `⚠ Còn ${missingCount}/5 mục chưa điền — bản xem trước đang để nhãn [CẦN ĐIỀN]. Chỉ ghi số liệu thật, đã được phép sử dụng.`
+      : '';
+  }
 }
 
 function renderImradGuideV12() {
@@ -588,7 +631,7 @@ function renderInvestJournal() {
     list.innerHTML = '<div class="text-stone-500 dark:text-olive-400 italic py-2">Chưa có ghi chép nào. Ghi lại luận điểm &amp; tâm trạng trước mỗi lần xuống tiền để chống FOMO!</div>';
     return;
   }
-  list.innerHTML = logs.slice(0, 20).map(item => `
+  list.innerHTML = `<div class="text-[10px] text-stone-500 dark:text-olive-400 pb-1">Tổng ${logs.length} ghi chép</div>` + logs.map(item => `
     <div class="p-2.5 rounded-xl bg-stone-50 dark:bg-olive-950/50 border border-stone-200 dark:border-olive-800 flex items-start justify-between gap-2">
       <div class="space-y-0.5 flex-1">
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -648,14 +691,14 @@ function initV12Events() {
   // PIT mode selector (7-tier vs 5-tier)
   const pitModeEl = document.getElementById('polPitMode');
   if (pitModeEl) {
-    pitModeEl.value = (state.policy && state.policy.pitMode) || '7tier';
+    pitModeEl.value = (state.policy && state.policy.pitMode) || '5tier';
     pitModeEl.addEventListener('change', () => {
       if (!state.policy) state.policy = { ...DEFAULT_STATE.policy };
       state.policy.pitMode = pitModeEl.value;
       saveState();
       if (typeof renderBudget === 'function') renderBudget();
       if (typeof updateOverviewKpis === 'function') updateOverviewKpis();
-      showToast(`Đã chuyển biểu thuế TNCN: ${pitModeEl.value === '5tier' ? '5 bậc cải cách' : '7 bậc hiện hành'}`);
+      showToast(`Đã chuyển biểu thuế TNCN: ${pitModeEl.value === '5tier' ? '5 bậc (Luật 109/2025, từ 2026)' : '7 bậc cũ (chỉ để đối chiếu)'}`);
     });
   }
 
@@ -710,7 +753,7 @@ function initV12Events() {
     saveState();
     loadTemplateDraftV12(tpl);
     renderTemplatePreviewV12();
-    showToast('Đã khôi phục mẫu gợi ý chuẩn cho biểu mẫu này');
+    showToast('Đã xóa nháp — các ô đã về trạng thái trống để nhập mới');
   });
 
   // Grad cashflow simulator
@@ -740,9 +783,14 @@ function initV12Events() {
   document.getElementById('investJournalList')?.addEventListener('click', e => {
     const del = e.target.closest('[data-del-ij]');
     if (!del) return;
-    state.investJournal = (state.investJournal || []).filter(i => i.id !== del.dataset.delIj);
-    saveState();
-    renderInvestJournal();
+    const targetId = del.dataset.delIj;
+    const item = (state.investJournal || []).find(i => i.id === targetId);
+    askConfirm(`Xóa ghi chép đầu tư «${item ? item.asset : ''}»?`, () => {
+      state.investJournal = (state.investJournal || []).filter(i => i.id !== targetId);
+      saveState();
+      renderInvestJournal();
+      showToast('Đã xóa ghi chép đầu tư');
+    });
   });
 }
 
