@@ -274,7 +274,13 @@ let state = loadState();
       if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
-      if (id === 'backupModal') _pendingEncryptedEnvelope = null;
+      if (id === 'backupModal') {
+        _pendingEncryptedEnvelope = null;
+        const ep = document.getElementById('backupExportPass');
+        const dp = document.getElementById('backupDecryptPass');
+        if (ep) { ep.value = ''; ep.dispatchEvent(new Event('input')); }
+        if (dp) dp.value = '';
+      }
       if (id === 'confirmModal') pendingConfirmAction = null;
     }
 
@@ -517,7 +523,9 @@ let state = loadState();
     }
 
     function switchTab(tabId) {
-      const resolved = tabId === 'finance' ? (state.lastFinanceTab || 'saving') : tabId;
+      const validTabs = ['overview', 'life', 'work', 'career', 'saving', 'invest'];
+      let resolved = tabId === 'finance' ? (state.lastFinanceTab || 'saving') : tabId;
+      if (!validTabs.includes(resolved)) resolved = 'overview';
       const isFinance = resolved === 'saving' || resolved === 'invest';
       const navTarget = isFinance ? 'finance' : resolved;
       if (isFinance) state.lastFinanceTab = resolved;
@@ -998,10 +1006,12 @@ let state = loadState();
     function fallbackCopy(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
+      ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
+      try { ta.setSelectionRange(0, 999999); } catch (e) {}
       try { document.execCommand('copy'); showToast('Đã copy vào bộ nhớ tạm'); } catch (e) { showToast('Không thể copy tự động'); }
       ta.remove();
     }
@@ -1202,10 +1212,12 @@ let state = loadState();
       setInputIfNotFocused('rbYears', rb.years);
       setInputIfNotFocused('rbRent', rb.rent);
 
-      const loanTr = Math.max(0, parseNum(rb.price, 0) - parseNum(rb.down, 0));
+      const downTr = Math.max(0, parseNum(rb.down, 0));
+      const loanTr = Math.max(0, parseNum(rb.price, 0) - downTr);
       const ratePct = Math.max(0, parseNum(rb.rate, 6.5));
+      const yearsVal = Math.max(1, parseNum(rb.years, 15));
       const rM = (ratePct / 100) / 12;
-      const nM = Math.max(12, parseNum(rb.years, 15) * 12);
+      const nM = Math.max(12, Math.round(yearsVal * 12));
       const pmtTr = loanTr > 0 ? (rM > 0 ? (loanTr * rM * Math.pow(1 + rM, nM)) / (Math.pow(1 + rM, nM) - 1) : loanTr / nM) : 0;
 
       const sal = computeNetSalary();
@@ -1228,7 +1240,7 @@ let state = loadState();
         <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-olive-950/60 border border-stone-200 dark:border-olive-800 space-y-1">
           <div class="text-[11px] text-stone-500 dark:text-olive-300">Số tiền vay &amp; Trả góp hằng tháng</div>
           <div class="text-base font-extrabold text-olive-900 dark:text-white">${pmtTr.toFixed(2).replace('.', ',')} tr đ/tháng</div>
-          <div class="text-[11px] text-stone-500 dark:text-olive-400">Vay ${loanTr.toLocaleString('vi-VN')} tr trong ${rb.years} năm (${rb.rate}%/năm)</div>
+          <div class="text-[11px] text-stone-500 dark:text-olive-400">Vay ${loanTr.toLocaleString('vi-VN')} tr trong ${yearsVal} năm (${ratePct}%/năm)</div>
         </div>
         <div class="p-3.5 rounded-xl border space-y-1 ${dtiCls}">
           <div class="text-[11px] font-bold">Tỷ lệ trả nợ / Thu nhập: ${dtiPct}%</div>
@@ -1237,8 +1249,8 @@ let state = loadState();
         <div class="p-3.5 rounded-xl bg-olive-50 dark:bg-olive-800/40 border border-olive-200 dark:border-olive-700 space-y-1">
           <div class="text-[11px] font-bold text-olive-900 dark:text-brass-300">Phương án Thuê nhà + Đầu tư DCA</div>
           <p class="text-[11px] text-stone-700 dark:text-olive-200 leading-relaxed">${pmtTr >= rentTr
-            ? `Nếu tiếp tục thuê <strong>${rentTr} tr/th</strong>, bạn dư ra khoảng <strong>${diffRentTr.toFixed(1).replace('.', ',')} tr/th</strong> cộng vốn gốc <strong>${rb.down} tr</strong> để tiếp tục chạy lãi kép trước khi mua.`
-            : `Tiền trả góp đang thấp hơn tiền thuê khoảng <strong>${(rentTr - pmtTr).toFixed(1).replace('.', ',')} tr/th</strong>; nếu tiếp tục thuê, lợi thế duy nhất là giữ vốn tự có <strong>${rb.down} tr</strong> để đầu tư.`}</p>
+            ? `Nếu tiếp tục thuê <strong>${rentTr} tr/th</strong>, bạn dư ra khoảng <strong>${diffRentTr.toFixed(1).replace('.', ',')} tr/th</strong> cộng vốn gốc <strong>${downTr} tr</strong> để tiếp tục chạy lãi kép trước khi mua.`
+            : `Tiền trả góp đang thấp hơn tiền thuê khoảng <strong>${(rentTr - pmtTr).toFixed(1).replace('.', ',')} tr/th</strong>; nếu tiếp tục thuê, lợi thế duy nhất là giữ vốn tự có <strong>${downTr} tr</strong> để đầu tư.`}</p>
         </div>
       `;
 
@@ -2209,7 +2221,7 @@ let state = loadState();
       document.getElementById('globalSearchInput').addEventListener('input', e => runGlobalSearch(e.target.value));
       document.getElementById('globalSearchResults').addEventListener('click', e => {
         const btn = e.target.closest('.search-hit-btn');
-        if (!btn) return;
+        if (!btn || !btn.dataset.srTab) return;
         closeModal('searchModal');
         if (btn.dataset.srWsub) state.workSubTab = btn.dataset.srWsub;
         if (btn.dataset.srSsub) state.savingSubTab = btn.dataset.srSsub;
@@ -2539,6 +2551,7 @@ let state = loadState();
           delete state.fcKnown[card.id];
           if (state.fcSrs) delete state.fcSrs[card.id];
           state.fcFlipped = false;
+          if (typeof window.invalidateV14SearchIndex === 'function') window.invalidateV14SearchIndex();
           saveState();
           renderFlashcard();
           renderAnnualPortfolio();
@@ -2578,6 +2591,7 @@ let state = loadState();
         document.getElementById('newFcTerm').value = '';
         document.getElementById('newFcMeaning').value = '';
         document.getElementById('newFcCtx').value = '';
+        if (typeof window.invalidateV14SearchIndex === 'function') window.invalidateV14SearchIndex();
         saveState();
         renderFlashcard();
         showToast('Đã thêm thuật ngữ mới vào kho Flashcard');
@@ -2925,6 +2939,8 @@ let state = loadState();
         if (typeof syncDynamicLabelsV11 === 'function') syncDynamicLabelsV11();
         if (typeof syncDynamicProfileCopy === 'function') syncDynamicProfileCopy();
         if (typeof renderPromoReadiness === 'function') renderPromoReadiness();
+        if (typeof renderUnifiedFinanceSummary === 'function') renderUnifiedFinanceSummary();
+        if (typeof renderPhase3All === 'function') renderPhase3All();
         closeModal('profileModal');
         showToast(_keptManual ? 'Đã lưu Hồ sơ — giữ nguyên mức lương bạn đã nhập tay' : 'Đã cập nhật Hồ sơ Sĩ quan & tự điền mẫu biểu');
       });
@@ -3560,7 +3576,14 @@ let state = loadState();
       const rawDbm = (document.getElementById('rfDbmInput')?.value ?? '').trim();
       if (!rawDbm) { out.innerHTML = '<div class="text-stone-500">Nhập giá trị công suất (dBm) để quy đổi...</div>'; return; }
       const dbm = Number(rawDbm);
-      if (!Number.isFinite(dbm)) return;
+      if (!Number.isFinite(dbm)) {
+        out.innerHTML = '<div class="text-amber-700 dark:text-amber-300">Giá trị dBm không hợp lệ.</div>';
+        return;
+      }
+      if (dbm < -200 || dbm > 200) {
+        out.innerHTML = '<div class="text-amber-700 dark:text-amber-300">Nhập giá trị trong dải vật lý hợp lệ (-200 đến +200 dBm).</div>';
+        return;
+      }
       const mw = Math.pow(10, dbm / 10);
       const w = mw / 1000;
       const vrms = Math.sqrt(w * 50);

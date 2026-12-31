@@ -53,7 +53,8 @@
     TVS: 'T V S',
     MOSFET: 'Moss-fet',
     PyVISA: 'Pie Visa',
-    Cpk: 'C P K'
+    Cpk: 'C P K',
+    CPK: 'C P K'
   };
 
   function prepareSpeechText(rawText) {
@@ -106,7 +107,11 @@
       hintEl.className = 'mt-1.5 text-[11px] font-mono text-brass-700 dark:text-brass-300 hidden';
       mainEl.insertAdjacentElement('afterend', hintEl);
     }
-    const { acronyms } = prepareSpeechText(mainEl.textContent || '');
+    const pool = typeof getFilteredFlashcards === 'function' ? getFilteredFlashcards() : [];
+    const rawIdx = (typeof state !== 'undefined' && Number(state.fcIndex)) || 0;
+    const activeCard = pool.length ? pool[((rawIdx % pool.length) + pool.length) % pool.length] : null;
+    const sourceTerm = (activeCard && (activeCard.term || activeCard.en)) || mainEl.textContent || '';
+    const { acronyms } = prepareSpeechText(sourceTerm);
     if (acronyms.length) {
       const tips = acronyms.slice(0, 3).map(a => `${a} → ${ACRONYM_MAP[a].replace(/\s+/g, '-')}`).join(' · ');
       hintEl.textContent = 'Mẹo phát âm: ' + tips;
@@ -211,7 +216,9 @@
     }
 
     const card = _sprintCards[_sprintPos];
-    const { acronyms } = prepareSpeechText(card.term || '');
+    const cardTerm = card.term || card.en || '';
+    const cardMeaning = card.meaning || card.vi || '';
+    const { acronyms } = prepareSpeechText(cardTerm);
     const acroTip = acronyms.length ? `<div class="text-[11px] font-mono text-brass-700 dark:text-brass-300 mt-1">Đọc: ${esc(acronyms.map(a => ACRONYM_MAP[a].replace(/\s+/g, '-')).join(' · '))}</div>` : '';
 
     box.innerHTML = `
@@ -224,10 +231,10 @@
         </div>
       </div>
       <div id="v14SprintCardFace" class="p-4 rounded-xl bg-olive-50 dark:bg-olive-950/60 border border-olive-200 dark:border-olive-700 cursor-pointer text-center space-y-1.5">
-        <div class="font-bold text-base text-olive-900 dark:text-white">${esc(card.term)}</div>
+        <div class="font-bold text-base text-olive-900 dark:text-white">${esc(cardTerm)}</div>
         ${acroTip}
         ${_sprintFlipped
-          ? `<div class="pt-2 border-t border-olive-200 dark:border-olive-700 text-sm font-semibold text-emerald-700 dark:text-emerald-300">${esc(card.meaning)}</div><div class="text-xs text-stone-600 dark:text-olive-200">${esc(card.ctx || '')}</div>`
+          ? `<div class="pt-2 border-t border-olive-200 dark:border-olive-700 text-sm font-semibold text-emerald-700 dark:text-emerald-300">${esc(cardMeaning)}</div><div class="text-xs text-stone-600 dark:text-olive-200">${esc(card.ctx || '')}</div>`
           : `<div class="text-xs text-stone-500 dark:text-olive-300 pt-1">Chạm vào thẻ để lật xem nghĩa tiếng Việt</div>`
         }
       </div>
@@ -245,7 +252,7 @@
       if ('speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(prepareSpeechText(card.term).speechText);
+          const u = new SpeechSynthesisUtterance(prepareSpeechText(cardTerm).speechText);
           u.lang = 'en-US';
           u.rate = 0.88;
           window.speechSynthesis.speak(u);
@@ -448,7 +455,7 @@ inst.close()`;
   window.z181CheckOpsecText = checkOpsecText;
 
   function initOpsecGuard() {
-    const selector = 'textarea, #tab-work input[type="text"], #tab-career input[type="text"], #tab-overview input[type="text"], #tab-invest input[type="text"]';
+    const selector = 'textarea, #tab-work input[type="text"], #tab-career input[type="text"], #tab-overview input[type="text"], #tab-saving input[type="text"], #tab-life input[type="text"], #tab-invest input[type="text"], #quickAddModal input[type="text"]';
     const skipIds = new Set(['smdCodeInput', 'smdPkgSearch', 'smtFaultSearch', 'globalSearchInput', 'backupExportPass', 'backupDecryptPass']);
     document.querySelectorAll(selector).forEach(el => {
       if (el.dataset.v14Opsec === '1' || skipIds.has(el.id)) return;
@@ -503,8 +510,9 @@ inst.close()`;
         <button type="button" class="v14-jump-policy px-2.5 py-1 rounded-lg bg-olive-800 hover:bg-olive-700 text-white text-[11px] font-bold shrink-0">Chỉnh hệ số</button>
       `;
       el.querySelector('.v14-jump-policy')?.addEventListener('click', () => {
-        if (typeof switchTab === 'function') switchTab('saving');
-        if (typeof switchSavingSubTab === 'function') switchSavingSubTab('salary');
+        const profileBtn = document.getElementById('openProfileBtn');
+        if (profileBtn) profileBtn.click();
+        else if (typeof openModal === 'function') openModal('profileModal');
         setTimeout(() => {
           const inp = document.getElementById('polBaseUnit');
           if (inp) {

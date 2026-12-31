@@ -1,6 +1,6 @@
 // La Bàn Sĩ Quan Trẻ — Z181 · Service Worker v14.1
 // Chiến lược: mỗi phiên bản cài TRỌN BỘ tệp vào một cache riêng (không trộn tệp giữa các phiên bản).
-const CACHE_NAME = 'la-ban-z181-v14.1.1';
+const CACHE_NAME = 'la-ban-z181-v14.1.2';
 const ASSETS = [
   './',
   './index.html',

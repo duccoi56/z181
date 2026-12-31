@@ -177,7 +177,8 @@
     `).join('');
 
     resultsEl.querySelectorAll('[data-v14-hit]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
         const hit = shown[Number(btn.dataset.v14Hit)];
         if (!hit) return;
         if (typeof closeModal === 'function') closeModal('searchModal');
@@ -517,14 +518,19 @@
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
         if (typeof openModal === 'function') openModal('searchModal');
-        setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 60);
+        const inp = document.getElementById('globalSearchInput');
+        if (inp) inp.value = '';
+        if (typeof window.runGlobalSearch === 'function') window.runGlobalSearch('');
+        setTimeout(() => inp?.focus(), 60);
       }
     });
 
     // Wire mobile profile button inside mobileDrawer
     document.getElementById('mobileProfileBtn')?.addEventListener('click', () => {
       document.getElementById('mobileDrawer')?.classList.add('hidden');
-      if (typeof openModal === 'function') openModal('profileModal');
+      const desktopBtn = document.getElementById('openProfileBtn');
+      if (desktopBtn) desktopBtn.click();
+      else if (typeof openModal === 'function') openModal('profileModal');
     });
     document.getElementById('mobileThemeBtn')?.addEventListener('click', () => {
       document.getElementById('darkModeBtn')?.click();

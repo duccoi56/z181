@@ -348,13 +348,13 @@ function renderV11All() {
   syncDynamicLabelsV11();
   renderMicroLibraryV11();
   calcMslLookup();
-  calcIpcClearance();
-  calcCpkFpy();
+  calcIpcClearanceV12();
+  calcCpkFpyV12();
   renderReflowProfiles();
   renderLeadershipPlaybook();
   renderDefenseQaV11();
   renderInnoRubric();
-  renderImradGuide();
+  renderImradGuideV12();
   renderPromoReadiness();
   renderFitnessPlanRecommendation();
   renderElderReferralGuide();
@@ -393,11 +393,11 @@ function initV11Events() {
   // Field tools v11 listeners
   document.getElementById('mslLevelSelect')?.addEventListener('change', calcMslLookup);
   ['ipcVoltInput', 'ipcLayerSelect'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', calcIpcClearance);
-    document.getElementById(id)?.addEventListener('change', calcIpcClearance);
+    document.getElementById(id)?.addEventListener('input', calcIpcClearanceV12);
+    document.getElementById(id)?.addEventListener('change', calcIpcClearanceV12);
   });
   ['cpkUsl', 'cpkLsl', 'cpkMean', 'cpkStd', 'cpkPass', 'cpkTotal'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', calcCpkFpy);
+    document.getElementById(id)?.addEventListener('input', calcCpkFpyV12);
   });
 
   // Fitness inputs -> auto update 8-week plan
@@ -1723,6 +1723,8 @@ function initModulesV13Events() {
       }
       const env = await window.Z181CryptoBackup.encryptBackupObject(state, pass);
       if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      const passEl = document.getElementById('backupExportPass');
+      if (passEl) { passEl.value = ''; passEl.dispatchEvent(new Event('input')); }
       if (typeof closeModal === 'function') closeModal('backupModal');
       if (typeof downloadBackupPayload === 'function') await downloadBackupPayload(env, true);
     } catch (err) {
@@ -1737,6 +1739,8 @@ function initModulesV13Events() {
       const decoded = await window.Z181CryptoBackup.decryptBackupObject(_pendingEncryptedEnvelope, pass);
       _pendingEncryptedEnvelope = null;
       if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      const dPassEl = document.getElementById('backupDecryptPass');
+      if (dPassEl) dPassEl.value = '';
       if (typeof closeModal === 'function') closeModal('backupModal');
       if (typeof applyRestoredState === 'function') applyRestoredState(decoded);
     } catch (err) {
